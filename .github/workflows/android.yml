@@ -29,11 +29,8 @@ jobs:
       - name: Criar o projeto Android
         run: npx cap add android
 
-      - name: Permissão de notificação e acesso à voz do celular
-        run: |
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <queries>\n        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n    </queries>\n</manifest>#' "$M"
-          cat "$M"
+      - name: Ajustes do Android (permissões, voz e barras do sistema)
+        run: python3 ci/patch_android.py
 
       - name: Gerar ícones
         continue-on-error: true
