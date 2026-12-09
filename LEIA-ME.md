@@ -25,8 +25,11 @@ assets/                        ícone e tela de abertura
    - Pelo site: "Add file" > "Upload files" e arraste o conteúdo da pasta (num computador).
    - Ou pelo terminal: `git init`, `git add .`, `git commit -m "app"`, `git branch -M main`, `git remote add origin URL_DO_REPO` e `git push -u origin main`.
 3. No repositório, abra a aba **Actions**. O fluxo "Gerar APK Android" começa sozinho a cada envio, ou pode ser iniciado em "Run workflow". Leva uns 5 minutos.
-4. Quando terminar, abra a execução e baixe o artefato **ingles-com-livros-apk** (vem em .zip; dentro está o `app-debug.apk`).
-5. Passe o APK para o celular Android, abra o arquivo e permita "instalar apps desconhecidos" quando o Android pedir.
+4. Quando terminar, o APK é publicado na página **Releases** do repositório. No celular Android, abra:
+   https://github.com/brnvieira92/ingles-com-livros/releases/latest/download/ingles-com-livros.apk
+5. Abra o arquivo baixado e permita "instalar apps desconhecidos" quando o Android pedir.
+
+Todas as versões usam a mesma assinatura de teste (`ci/debug.keystore`), então uma versão nova instala por cima da anterior sem apagar o progresso. Essa chave é só para testes: para a Play Store use uma chave de verdade, guardada fora do repositório.
 
 Se alguma etapa falhar, abra o passo com o X vermelho e copie as últimas linhas do log: com isso dá para corrigir.
 

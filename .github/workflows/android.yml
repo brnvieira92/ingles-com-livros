@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -39,6 +42,9 @@ jobs:
       - name: Copiar o app para o projeto Android
         run: npx cap sync android
 
+      - name: Usar sempre a mesma assinatura (permite atualizar sem desinstalar)
+        run: mkdir -p ~/.android && cp ci/debug.keystore ~/.android/debug.keystore
+
       - name: Compilar o APK
         working-directory: android
         run: |
@@ -50,3 +56,11 @@ jobs:
         with:
           name: ingles-com-livros-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar o APK na página de versões
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ingles-com-livros.apk
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" ingles-com-livros.apk --repo "${{ github.repository }}" --title "Inglês com Livros $TAG" --notes "APK de teste gerado automaticamente. Abra no celular Android para baixar e instalar." --latest
