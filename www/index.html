@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inglês com Livros</title>
+<meta name="claude:search" content="Aplicativo para aprender inglês lendo histórias originais e clássicos em domínio público simplificados, numa biblioteca com capas, filtros por gênero (terror, mistério, aventura, fantasia, ficção científica, fábulas, romance, humor) e por nível (A1, A2, B1). Toque em qualquer palavra para ver pronúncia, transcrição fonética e tradução, ative a tradução intercalada com o português em vermelho acima de cada trecho em inglês, marque como Sei ou Aprender, ouça o texto em voz alta, com um player fixo de pausar, avançar e voltar frase, com a voz que escolher e com interpretação emocional por frase (sussurro, medo, grito, suspense), resolva exercícios no fim de cada capítulo (vocabulário, lacunas, tradução, montar frases), leia dicas de gramática, jogue uma história interativa com escolhas, ganhe XP, níveis e medalhas, e revise as palavras em flashcards com repetição espaçada. Visual de livro antigo com ilustração de uma casa assombrada à beira de um lago, meta diária de 10 minutos e sequência de dias. Parecido com leitores bilíngues e apps de vocabulário.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,700;1,400&family=IM+Fell+English&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gothic storybook, quiet and candlelit
+   IDEA: an old printed novel read with a pencil in hand, words marked as you learn them
+   PICTURE: the house by the black lake at night, a crack running down its wall
+   COLOUR and TYPE: parchment page, ink, rust pills, sage "Sei", amber "Aprender"; Crimson Pro text, IM Fell titles
+   LAYOUT: sticky goal bar, picture, chapter pills, reading text, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#f3ece0,#15120e);--page:light-dark(#fbf7ef,#1f1a15);--ink:light-dark(#231d17,#ede4d4);--mute:light-dark(#76695a,#a99b87);--rust:light-dark(#b4472f,#d0603f);--sage:light-dark(#6fb07e,#5c9c6b);--amber:light-dark(#f4cd55,#dcae36);--learn:light-dark(#f7caa5,#6e3b22);--line:light-dark(#e3d7c3,#3a322a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
+h1{font:400 clamp(28px,6vw,40px)/1.05 'IM Fell English',Georgia,serif;margin:22px 0 6px;text-wrap:balance}
+.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.ico{width:20px;height:20px;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.brand{font:400 21px/1.1 'IM Fell English',Georgia,serif;flex:1}
+.goal{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);text-align:right;line-height:1.3}
+.goal b{color:var(--ink);font-size:15px;white-space:nowrap}
+.ring{width:40px;height:40px;flex:none}
+#gArc{transition:stroke-dashoffset .6s}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand">Inglês com Livros</div>
+  <div class="goal"><div><b id="gMin">0 / 10 min</b><br><span id="gStreak">sequência: 0 dias</span></div>
+    <svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="gArc" cx="20" cy="20" r="16" fill="none" stroke="var(--rust)" stroke-width="5" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 20 20)"/></svg>
+  </div>
+</div></header>
+
+<style>
+.hero{height:clamp(180px,40vw,290px);position:relative;background:#1c1a2b}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--rust);color:#fff;font-weight:600;font-size:15px}
+.pill.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.pill.ghost[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--rust);color:var(--rust)}
+.chp{min-height:44px;padding:0 16px;border-radius:999px;background:var(--page);box-shadow:inset 0 0 0 1.5px var(--line);font-size:14px;font-weight:600}
+.chp[aria-current=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.text{background:var(--page);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,30px);font:400 clamp(20px,4.6vw,23px)/1.62 'Crimson Pro',Georgia,serif;margin:4px 0 12px}
+.w{border-radius:5px;padding:0 1px;cursor:pointer;transition:background .2s}
+.w.k{font-weight:700}
+.w.l{background:var(--learn)}
+.w.kn{font-weight:400}
+.w.on{background:var(--rust);color:#fff}
+.s.cur{background:light-dark(#efe3c6,#3a3022);border-radius:4px}
+.ckp{display:none}
+.text.il .ck{display:inline-flex;flex-direction:column;vertical-align:bottom;max-width:100%;margin:0 .05em .7em 0}
+.text.il .ckp{display:block;font:700 clamp(13px,3.4vw,15px)/1.3 Inter,system-ui,sans-serif;color:var(--rust);margin-bottom:2px}
+.text.il .cke{line-height:1.3}
+.hint{font-size:13px;color:var(--mute);margin:0 0 18px}
+.big{width:100%;min-height:52px;border-radius:14px;background:var(--sage);color:#10301a;font-weight:700;font-size:17px;margin-bottom:24px}
+.note{font-size:12px;color:var(--mute);margin:0 0 24px}
+</style>
+<style>
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:10px 0 -10px -6px;padding:0 6px;font-weight:600;font-size:15px;color:var(--rust)}
+.hgen{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(5vw,16px);color:#f6ecd8}
+.hgt span{font-size:13px;font-weight:700;opacity:.8}
+.hgt b{display:block;font:400 clamp(26px,6.4vw,44px)/1.05 'IM Fell English',Georgia,serif;margin:4px 0 6px;text-wrap:balance}
+.hgt small{font-size:14px;opacity:.85}
+.hgm{width:clamp(100px,26vw,190px);aspect-ratio:1;flex:none;filter:drop-shadow(0 10px 18px rgb(0 0 0/.3))}
+.hgm svg{width:100%;height:100%;display:block}
+.lib h1{margin-top:22px}
+.cont{display:flex;gap:14px;align-items:center;background:var(--page);border:1px solid var(--line);border-radius:16px;padding:12px;width:100%;text-align:left;margin-bottom:20px}
+.cont .cv{width:60px;flex:none}
+.cont small{display:block;color:var(--mute);font-size:13px}
+.cont b{display:block;font:400 21px/1.15 'IM Fell English',Georgia,serif}
+.cont .go{margin-left:auto;background:var(--rust);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;white-space:nowrap}
+.filt{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 10px;margin:0 -16px;scrollbar-width:none}
+.filt::-webkit-scrollbar{display:none}
+.filt button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;background:var(--page);box-shadow:inset 0 0 0 1.5px var(--line);font-size:14px;font-weight:600}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:20px 14px;margin:8px 0 24px}
+.bk{text-align:left;display:flex;flex-direction:column;gap:6px}
+.cv{aspect-ratio:3/4;border-radius:5px 12px 12px 5px;overflow:hidden;box-shadow:0 8px 18px rgb(0 0 0/.22);position:relative}
+.cv::after{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:rgb(0 0 0/.22)}
+.cv svg{width:100%;height:100%;display:block}
+.bk b{font:700 18px/1.15 'Crimson Pro',Georgia,serif}
+.bk small{font-size:13px;color:var(--mute);line-height:1.3}
+.lvl{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--ink);color:var(--bg);margin-right:6px}
+.prog{height:4px;border-radius:2px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;background:var(--sage)}
+.og{color:var(--rust);font-weight:700}
+.lvlnote{font-size:13px;color:var(--mute);margin:-2px 0 10px}
+</style>
+<main id="vLib" class="view lib"><div class="wrap">
+  <h1>Biblioteca</h1>
+  <p class="sub">Histórias originais e clássicos em domínio público, escritos para quem está aprendendo. Escolha pelo gênero ou pelo nível.</p>
+  <div id="cont"></div>
+  <div class="filt" id="fGenre" role="group" aria-label="Gênero"></div>
+  <div class="filt" id="fLevel" role="group" aria-label="Nível"></div>
+  <p class="lvlnote">A1 iniciante · A2 básico · B1 intermediário</p>
+  <div class="grid" id="grid"></div>
+  <p class="note">As histórias marcadas como Original foram escritas para o app. As demais são adaptações simplificadas de obras em domínio público.</p>
+</div></main>
+
+<main id="vRead" class="view" hidden>
+  <div class="hero" aria-hidden="true">
+    <svg id="hUsher" viewBox="0 0 720 280" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14131f"/><stop offset=".6" stop-color="#3b3546"/><stop offset="1" stop-color="#6d5b52"/></linearGradient>
+        <linearGradient id="wall" x1="0" x2="1"><stop offset="0" stop-color="#1a1820"/><stop offset="1" stop-color="#3a3540"/></linearGradient>
+        <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0c14"/><stop offset="1" stop-color="#050508"/></linearGradient>
+        <radialGradient id="glow"><stop offset="0" stop-color="#f3e7c4" stop-opacity=".5"/><stop offset="1" stop-color="#f3e7c4" stop-opacity="0"/></radialGradient>
+        <clipPath id="lk"><rect x="0" y="212" width="720" height="68"/></clipPath>
+        <g id="hs">
+          <rect x="268" y="118" width="190" height="94" fill="url(#wall)"/>
+          <polygon points="258,120 363,66 468,120" fill="#121118"/>
+          <rect x="226" y="88" width="46" height="124" fill="#1d1b24"/><polygon points="220,90 249,40 278,90" fill="#0e0d13"/>
+          <rect x="452" y="96" width="42" height="116" fill="#2c2833"/><polygon points="446,98 473,52 500,98" fill="#121118"/>
+          <g fill="#0b0a10"><rect x="290" y="138" width="18" height="26"/><rect x="326" y="138" width="18" height="26"/><rect x="384" y="138" width="18" height="26"/><rect x="420" y="138" width="18" height="26"/><rect x="241" y="110" width="16" height="22"/><rect x="465" y="118" width="16" height="22"/><rect x="350" y="176" width="26" height="36"/></g>
+          <rect x="420" y="138" width="18" height="26" fill="#f2c14e" opacity=".85"/>
+          <rect x="241" y="150" width="16" height="22" fill="#f2c14e" opacity=".55"/>
+          <polyline points="363,70 358,96 368,118 356,146 366,172 360,212" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="bevel"/>
+        </g>
+      </defs>
+      <rect width="720" height="280" fill="url(#sky)"/>
+      <circle cx="596" cy="62" r="70" fill="url(#glow)"/>
+      <circle cx="596" cy="62" r="26" fill="#efe5cb"/>
+      <g fill="#8d7f86" opacity=".28"><ellipse cx="140" cy="70" rx="120" ry="12"/><ellipse cx="520" cy="110" rx="150" ry="10"/><ellipse cx="330" cy="36" rx="90" ry="8"/></g>
+      <path d="M0 196 Q120 170 230 196 L500 200 Q610 176 720 192 L720 214 L0 214Z" fill="#100f15"/>
+      <use href="#hs"/>
+      <rect x="0" y="212" width="720" height="68" fill="url(#lake)"/>
+      <g clip-path="url(#lk)" opacity=".22"><use href="#hs" transform="translate(0,424) scale(1,-1)"/></g>
+      <g stroke="#615a63" stroke-opacity=".5" stroke-width="1.2"><line x1="150" y1="232" x2="230" y2="232"/><line x1="410" y1="246" x2="520" y2="246"/><line x1="560" y1="228" x2="610" y2="228"/></g>
+      <g fill="none" stroke="#0a090d" stroke-width="5" stroke-linecap="round">
+        <path d="M84 212 L88 120 M88 160 L58 128 M88 140 L118 104 M70 142 L52 150 M104 120 L112 92"/>
+        <path d="M636 212 L630 132 M631 168 L664 138 M630 150 L604 118 M650 150 L676 152 M612 126 L606 100" stroke-width="4"/>
+      </g>
+    </svg>
+    <div id="hGen" class="hgen" hidden></div>
+  </div>
+  <div class="wrap">
+    <button class="back" id="bBack"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Biblioteca</button>
+    <h1 id="chTitle">Capítulo 1</h1>
+    <p class="sub" id="bkSub"></p>
+    <div class="pills" id="chPills" role="tablist" aria-label="Capítulos"></div>
+    <div class="pills">
+      <button class="pill" id="bListen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg><span>Ouça</span></button>
+      <button class="pill ghost" id="bVoice">Voz</button>
+      <button class="pill ghost" id="bEmo" aria-pressed="true">Emoção: ligada</button>
+      <button class="pill ghost" id="bSpeed">Velocidade 0,8x</button>
+      <button class="pill ghost" id="bTr" aria-pressed="false">Tradução</button>
+    </div>
+    <article id="text" class="text" lang="en"></article>
+    <div id="choices" class="choices"></div>
+    <div id="gram"></div>
+    <p class="hint">Toque em qualquer palavra para ver pronúncia e tradução. Palavras em negrito são o vocabulário-chave do capítulo; as que você marcar em "Aprender" ficam destacadas e vão para a revisão.</p>
+    <button class="big" id="bNext">Próximo capítulo</button>
+    <button class="skip" id="bSkip">Pular exercícios e avançar</button>
+    <p class="note">História de exemplo: adaptação simplificada e original de "The Fall of the House of Usher", de Edgar Allan Poe (1839, domínio público).</p>
+  </div>
+</main>
+
+<style>
+.pop{position:fixed;z-index:9;width:min(270px,calc(100vw - 16px));background:var(--page);border-radius:16px;box-shadow:0 12px 40px rgb(0 0 0/.28),0 0 0 1px var(--line);overflow:hidden;text-align:center}
+.pw{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 14px 0;font:700 24px/1.2 'Crimson Pro',Georgia,serif}
+.pw button{width:44px;height:44px;margin:-8px 0 -8px -8px;display:grid;place-items:center;border-radius:50%}
+.ipa{color:var(--mute);font-size:15px;margin-top:2px}
+.pt{font-size:17px;padding:6px 14px 14px}
+.pt a{color:var(--rust)}
+.pb{display:grid;grid-template-columns:1fr 1fr}
+.pb button{min-height:48px;font-weight:700;font-size:16px;color:#1d2a1f}
+#pKnow{background:var(--sage)}#pLearn{background:var(--amber);color:#3b2a05}
+</style>
+<style>
+.choices{display:grid;gap:10px;margin:0 0 16px}
+.choices:empty{display:none}
+.chq{font-weight:700;margin:4px 0 0}
+.choice{display:flex;flex-direction:column;gap:2px;text-align:left;padding:14px 16px;border-radius:14px;background:var(--page);box-shadow:inset 0 0 0 2px var(--rust);min-height:56px}
+.choice b{font:700 19px/1.25 'Crimson Pro',Georgia,serif}
+.choice span{font-size:14px;color:var(--mute)}
+.endcard{border-radius:16px;padding:18px;background:var(--page);border:2px solid var(--line);display:grid;gap:6px}
+.endcard.good{border-color:var(--sage)}.endcard.bad{border-color:var(--rust)}
+.endcard>b{font:400 26px/1.1 'IM Fell English',Georgia,serif}
+.endb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pathnote{font-size:14px;color:var(--mute);align-self:center;flex:1 1 100%}
+.gram{background:var(--page);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.gh{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.gt+.gt{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.gt>b{font-size:15px}.gt p{margin:2px 0 0;font-size:15px}
+.gt p b{font:700 17px 'Crimson Pro',Georgia,serif}
+.skip{display:block;width:100%;min-height:44px;color:var(--mute);font-size:14px;font-weight:600;margin:-14px 0 18px;text-decoration:underline}
+.qbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:0 0 16px}.qbar i{display:block;height:100%;width:0;background:var(--sage);transition:width .3s}
+.qstep{font-size:13px;color:var(--mute);font-weight:700;margin-bottom:8px}
+.qq{font-size:18px;margin-bottom:16px}
+.qq b{font:700 24px 'Crimson Pro',Georgia,serif}
+.qq small{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.qen{display:block;font:400 24px/1.4 'Crimson Pro',Georgia,serif}
+.qen u{text-decoration:none;color:var(--rust);font-weight:700}
+.opts{display:grid;gap:10px;margin-bottom:16px}
+.opt{min-height:52px;padding:10px 16px;border-radius:14px;background:var(--page);box-shadow:inset 0 0 0 1.5px var(--line);text-align:left;font-size:17px}
+.opt[lang=en]{font:400 19px/1.3 'Crimson Pro',Georgia,serif}
+.opt.ok{background:var(--sage);color:#10301a;box-shadow:none}.opt.bad{background:var(--learn);box-shadow:none}
+.ord{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;padding:10px;border-radius:14px;background:var(--page);border:1.5px dashed var(--line);margin-bottom:10px;align-items:center}
+.ord.src{border:0;background:none;padding:0 0 10px}
+.tok{min-height:44px;padding:0 14px;border-radius:10px;background:var(--page);box-shadow:inset 0 0 0 1.5px var(--line);font:400 19px 'Crimson Pro',Georgia,serif}
+.tok.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.tok.gone{visibility:hidden}
+.ph{color:var(--mute);font-size:14px}
+.fb{padding:12px 14px;border-radius:12px;margin-bottom:14px;font-size:15px}.fb.ok{background:light-dark(#dff0e2,#1f3a26)}.fb.bad{background:light-dark(#fbe3d3,#4a2a1b)}
+.res{text-align:center;padding:24px 0 20px;display:grid;gap:6px}
+.res b{font:400 48px/1 'IM Fell English',Georgia,serif}.res small{color:var(--rust);font-weight:700;font-size:14px}
+.big:disabled{opacity:.45}
+.lvcard{display:flex;gap:16px;align-items:center;background:var(--ink);color:var(--bg);border-radius:18px;padding:16px 18px;margin:6px 0 8px}
+.lvn{display:grid;place-items:center;align-content:center;width:72px;height:72px;border-radius:50%;background:var(--rust);color:#fff;flex:none;line-height:1}
+.lvn span{font-size:12px;font-weight:700}.lvn b{font:400 34px 'IM Fell English',Georgia,serif}
+.lvr{flex:1}.lvr b{font-size:20px}.lvr small{opacity:.8;font-size:13px}
+.lvr .prog{height:8px;margin:6px 0;background:rgb(128 128 128/.4)}
+.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-bottom:8px}
+.md{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 6px;border-radius:14px;background:var(--page);border:1px solid var(--line);color:var(--line)}
+.md svg{width:34px;height:42px}
+.md b{font-size:13px;color:var(--mute)}.md small{font-size:12px;color:var(--mute);line-height:1.3}
+.md.on{color:#d9a23a}.md.on b{color:var(--ink)}
+</style>
+<div id="pop" class="pop" role="dialog" aria-label="Palavra" hidden>
+  <div class="pw"><button id="pSay" aria-label="Ouvir pronúncia"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><span id="pWord"></span></div>
+  <div id="pIpa" class="ipa"></div>
+  <div id="pPt" class="pt"></div>
+  <div class="pb"><button id="pKnow">Sei</button><button id="pLearn">Aprender</button></div>
+</div>
+
+<style>
+.card{background:var(--page);border:1px solid var(--line);border-radius:18px;padding:28px 20px 20px;text-align:center;min-height:300px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.card .say{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--line)}
+.cw{font:700 clamp(34px,9vw,46px)/1.1 'Crimson Pro',Georgia,serif}
+.cpt{font-size:20px;font-weight:600}
+.ctx{font:italic 18px/1.5 'Crimson Pro',Georgia,serif;color:var(--mute);max-width:46ch}
+.ctx b{color:var(--ink);font-style:normal}
+.cb{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:auto}
+.cb button,.card .big{min-height:52px;border-radius:14px;font-weight:700;font-size:16px;margin:auto 0 0}
+.cb .no{background:var(--learn)}.cb .yes{background:var(--sage);color:#10301a}
+.empty{color:var(--mute);margin:auto 0}
+.empty b{display:block;color:var(--ink);font:400 26px/1.2 'IM Fell English',Georgia,serif;margin-bottom:6px}
+.boxes{display:flex;gap:4px;justify-content:center}.boxes i{width:22px;height:6px;border-radius:3px;background:var(--line)}.boxes i.f{background:var(--sage)}
+</style>
+<main id="vQuiz" class="view" hidden><div class="wrap">
+  <button class="back" id="qzBack"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Voltar ao texto</button>
+  <h1>Exercícios</h1>
+  <p class="sub" id="qzSub"></p>
+  <div class="qbar"><i id="qzBar"></i></div>
+  <div class="qstep" id="qzStep"></div>
+  <div id="qz"></div>
+</div></main>
+
+<main id="vRev" class="view" hidden><div class="wrap">
+  <h1>Revisar</h1>
+  <p class="sub" id="revInfo"></p>
+  <div id="card" class="card"></div>
+  <p class="hint" style="margin-top:14px">Cada acerto empurra a palavra para mais longe: amanhã, 3 dias, 7 dias, 14 dias. Depois de 4 acertos seguidos ela vira "Sei".</p>
+</div></main>
+
+<style>
+.list{list-style:none;margin:0 0 24px;padding:0;background:var(--page);border:1px solid var(--line);border-radius:14px}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .lw{flex:1}
+.list .lw b{font:700 19px/1.2 'Crimson Pro',Georgia,serif}
+.list .lw span{display:block;font-size:14px;color:var(--mute)}
+.sm{min-height:40px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--line);white-space:nowrap}
+.sm.say{width:40px;padding:0;display:grid;place-items:center}
+h2{font:400 22px/1.2 'IM Fell English',Georgia,serif;margin:22px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px}
+.chips button{min-height:36px;padding:0 12px;border-radius:999px;background:var(--page);box-shadow:inset 0 0 0 1px var(--line);font:400 17px 'Crimson Pro',Georgia,serif}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.stats div{background:var(--page);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stats b{display:block;font:700 28px/1 'Crimson Pro',Georgia,serif}
+.stats span{font-size:13px;color:var(--mute)}
+#bReset{color:var(--rust);font-size:14px;min-height:44px;margin-bottom:20px}
+</style>
+<main id="vWords" class="view" hidden><div class="wrap">
+  <h1>Progresso</h1>
+  <div class="lvcard"><div class="lvn"><span>Nível</span><b id="lvN">1</b></div><div class="lvr"><b id="lvXp">0 XP</b><div class="prog"><i id="lvBar"></i></div><small id="lvNext"></small></div></div>
+  <p class="hint">Ganhe XP: 1 por minuto de leitura, 10 por capítulo, 20 por livro concluído, 2 por acerto nos exercícios, 3 por escolha e 15 por final descoberto na história interativa.</p>
+  <h2>Medalhas</h2><div class="medals" id="medals"></div>
+  <h2>Palavras</h2>
+  <div class="stats"><div><b id="stL">0</b><span>aprendendo</span></div><div><b id="stK">0</b><span>já sei</span></div><div><b id="stT">0</b><span>min no total</span></div></div>
+  <h2>Aprendendo</h2><ul class="list" id="lLearn"></ul>
+  <h2>Já sei</h2><div class="chips" id="lKnown"></div>
+  <div id="remind" hidden>
+    <h2>Lembrete diário</h2>
+    <div class="rem"><label class="remon"><input type="checkbox" id="rmOn"> Me lembrar todo dia às</label><input type="time" id="rmTime" value="20:00" aria-label="Horário do lembrete"></div>
+    <p class="hint">Uma notificação no celular para não perder a sequência dos 10 minutos.</p>
+  </div>
+  <style>.rem{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--page);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}.remon{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px}.remon input{width:22px;height:22px;accent-color:var(--rust)}#rmTime{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}</style>
+  <button id="bReset">Apagar todo o progresso</button>
+</div></main>
+
+<style>
+.tabs{position:fixed;inset:auto 0 0 0;z-index:7;background:var(--page);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute);position:relative}
+.tabs button[aria-current=true]{color:var(--rust)}
+.badge{position:absolute;top:8px;left:calc(50% + 6px);background:var(--rust);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;padding:0 5px;line-height:18px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:10;max-width:calc(100vw - 32px);text-align:center}
+</style>
+<nav class="tabs" aria-label="Seções">
+  <button data-v="vLib" aria-current="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="M15.5 5.2l3.8-1 3 15.5-3.8 1z"/></svg>Biblioteca</button>
+  <button data-v="vRead"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>Ler</button>
+  <button data-v="vRev"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="7" width="14" height="13" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v11"/></svg>Revisar<span class="badge" id="badge" hidden>0</span></button>
+  <button data-v="vWords"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Progresso</button>
+</nav>
+<style>
+.player{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:8;background:var(--ink);color:var(--bg);box-shadow:0 -6px 24px rgb(0 0 0/.18)}
+.plbar{height:3px;background:rgb(128 128 128/.35)}.plbar i{display:block;height:100%;width:0;background:var(--rust);transition:width .3s}
+.plrow{max-width:720px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;padding:6px 12px}
+.plinfo{font-size:13px;opacity:.85;white-space:nowrap}
+.plc{display:flex;gap:8px;align-items:center}
+.plc button,#plStop{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:inherit}
+.plc .pp{width:54px;height:54px;background:var(--rust);color:#fff}
+.pp .ico{width:24px;height:24px}
+#plStop{justify-self:end}
+body.hasp{padding-bottom:160px}
+body.hasp .toast{bottom:156px}
+</style>
+<div id="player" class="player" hidden>
+  <div class="plbar"><i id="plBar"></i></div>
+  <div class="plrow">
+    <span id="plInfo" class="plinfo"></span>
+    <div class="plc">
+      <button id="plPrev" aria-label="Frase anterior"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="2.5" height="14" rx="1"/><path d="M19 5v14L9 12z"/></svg></button>
+      <button id="pp" class="pp" aria-label="Pausar"></button>
+      <button id="plNext" aria-label="Próxima frase"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><rect x="16.5" y="5" width="2.5" height="14" rx="1"/><path d="M5 5v14l10-7z"/></svg></button>
+    </div>
+    <button id="plStop" aria-label="Parar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:11;background:rgb(0 0 0/.45);display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.sh{background:var(--bg);width:100%;max-width:720px;margin:0 auto;border-radius:18px 18px 0 0;max-height:82vh;overflow:auto;padding:16px 16px 28px}
+.shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.shh b{font:400 22px/1.2 'IM Fell English',Georgia,serif}
+.vrow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;text-align:left}
+.vrow .lw b{font:600 16px/1.3 Inter,system-ui,sans-serif}
+.vrow[aria-pressed=true] b{color:var(--rust)}
+.vrow svg{color:var(--rust)}
+.mood{position:fixed;top:70px;right:12px;z-index:6;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px}
+</style>
+<div id="sheet" class="sheet" hidden><div class="sh" role="dialog" aria-label="Escolher voz">
+  <div class="shh"><b>Escolha a voz</b><button id="shClose" class="sm">Fechar</button></div>
+  <ul id="vList" class="list"></ul>
+  <p class="hint">Toque numa voz para ouvir uma amostra. As vozes vêm do próprio aparelho. No iPhone, dá para baixar vozes em inglês de melhor qualidade (versões "Melhorada" ou "Premium") nos ajustes de Acessibilidade › Conteúdo Falado. No Android, outras vozes ficam nas configurações de conversão de texto em voz. O caminho exato varia por modelo.</p>
+</div></div>
+<div id="mood" class="mood" hidden></div>
+
+<script>
+{
+const CH=[
+{t:'The House',mood:'nssmsn',keys:'silent alone grey dead feeling heart walls cracks crack roof lake servant halls',ck:[
+['On a dark and silent autumn day,','Num dia de outono escuro e silencioso,'],
+['I rode alone to the old house','cavalguei sozinho até a velha casa'],
+['of my friend Roderick Usher.','do meu amigo Roderick Usher.'],
+['The sky was grey,','O céu estava cinza,'],
+['and the trees around the house','e as árvores ao redor da casa'],
+['were dead.','estavam mortas.'],
+['When I saw the house,','Quando vi a casa,'],
+['a cold feeling filled my heart.','uma sensação fria encheu meu coração.'],
+['The walls were old','As paredes eram velhas'],
+['and full of cracks.','e cheias de rachaduras.'],
+['A thin crack ran from the roof','Uma rachadura fina descia do telhado'],
+['down to the black lake below.','até o lago negro lá embaixo.'],
+['A servant opened the door','Um criado abriu a porta'],
+['and took me through long, dark halls','e me levou por longos corredores escuros'],
+['to my friend.','até meu amigo.']]},
+{t:'Roderick',mood:'tmwwtsm',keys:'sick wild whispered afraid mind sister wind strong strange sound',ck:[
+['Roderick was very sick.','Roderick estava muito doente.'],
+['His face was white,','Seu rosto estava branco,'],
+['and his eyes were wild.','e seus olhos, descontrolados.'],
+['"My friend," he whispered,','"Meu amigo", sussurrou ele,'],
+['"I am afraid of this house.','"tenho medo desta casa.'],
+['It holds my mind','Ela prende minha mente'],
+['like a hand in the dark."','como uma mão no escuro."'],
+['He told me that his sister,','Ele me contou que sua irmã,'],
+['Madeline, was also sick','Madeline, também estava doente'],
+['and slept most of the day.','e dormia a maior parte do dia.'],
+['That night, I could not sleep.','Naquela noite, não consegui dormir.'],
+['The wind was strong,','O vento estava forte,'],
+['and I heard a strange sound','e ouvi um som estranho'],
+['below my room,','abaixo do meu quarto,'],
+['as if someone was walking','como se alguém estivesse andando'],
+['in the dark.','no escuro.']]},
+{t:'The Storm',mood:'ttmsmggsmm',keys:'carried body color storm terrible shaking tomb alive slowly pale weak behind',ck:[
+['A few days later,','Alguns dias depois,'],
+['Roderick told me','Roderick me contou'],
+['that Madeline was dead.','que Madeline tinha morrido.'],
+['We carried her body down','Carregamos o corpo dela'],
+['to a small room under the house.','até uma pequena sala debaixo da casa.'],
+['Her face still had a little color,','O rosto dela ainda tinha um pouco de cor,'],
+['and I felt afraid.','e eu senti medo.'],
+['Seven nights later,','Sete noites depois,'],
+['a terrible storm came.','veio uma tempestade terrível.'],
+['Roderick ran into my room,','Roderick correu para o meu quarto,'],
+['shaking.','tremendo.'],
+['"We put her in the tomb alive!"','"Nós a colocamos viva no túmulo!"'],
+['he cried.','gritou ele.'],
+['Then the old door opened slowly,','Então a velha porta se abriu devagar,'],
+['and there stood Madeline,','e lá estava Madeline,'],
+['pale and weak.','pálida e fraca.'],
+['She fell on her brother,','Ela caiu sobre o irmão,'],
+['and they both died.','e os dois morreram.'],
+['I ran out into the storm,','Corri para fora, para a tempestade,'],
+['and behind me the house','e atrás de mim a casa'],
+['fell into the black lake.','afundou no lago negro.']]}];
+const GENRES=[['terror','Terror'],['misterio','Mistério'],['aventura','Aventura'],['fantasia','Fantasia'],['ficcao','Ficção científica'],['fabulas','Fábulas'],['romance','Romance'],['humor','Humor']];
+const MORE=[
+{id:'telltale',title:'The Tell-Tale Heart',pt:'O Coração Delator',author:'Edgar Allan Poe',year:1843,genre:'terror',level:'B1',c:['#2a0f12','#7a1f26'],motif:'eye',chapters:[
+{t:'The Old Man',mood:'msnnsmw',keys:'nervous mad loved hurt blue vulture blood decided forever',ck:[
+['True, I am nervous,','É verdade, eu estou nervoso,'],
+['very, very nervous.','muito, muito nervoso.'],
+['But why do you say that I am mad?','Mas por que você diz que eu estou louco?'],
+['I loved the old man.','Eu amava o velho.'],
+['He never hurt me.','Ele nunca me machucou.'],
+['But he had one pale blue eye,','Mas ele tinha um olho azul e pálido,'],
+['like the eye of a vulture.','como o olho de um abutre.'],
+['When it looked at me,','Quando ele olhava para mim,'],
+['my blood ran cold.','meu sangue gelava.'],
+['So I decided to close that eye','Então decidi fechar aquele olho'],
+['forever.','para sempre.']]},
+{t:'The Heart',mood:'smgwnnsmggg',keys:'midnight eighth woke hid floor police smiled beat watch louder screamed beating',ck:[
+['Every night at midnight,','Toda noite, à meia-noite,'],
+['I opened his door very slowly.','eu abria a porta dele bem devagar.'],
+['On the eighth night, he woke up.','Na oitava noite, ele acordou.'],
+['"Who is there?" he cried.','"Quem está aí?", gritou ele.'],
+['I did the terrible deed','Eu fiz a coisa terrível'],
+['and hid him under the floor.','e o escondi debaixo do chão.'],
+['Later, the police came.','Mais tarde, a polícia chegou.'],
+['I smiled and talked with them.','Eu sorri e conversei com eles.'],
+['But then I heard a sound:','Mas então ouvi um som:'],
+['a low, quick beat,','uma batida baixa e rápida,'],
+['like a watch under cotton.','como um relógio embaixo de algodão.'],
+['It grew louder and louder!','Ficou cada vez mais alto!'],
+['"Stop!" I screamed.','"Parem!", eu gritei.'],
+['"Here, under the floor!','"Aqui, debaixo do chão!'],
+['It is the beating of his terrible heart!"','É a batida do coração terrível dele!"']]}]},
+
+{id:'band',title:'The Speckled Band',pt:'A Faixa Malhada',author:'Arthur Conan Doyle',year:1892,genre:'misterio',level:'B1',c:['#16302c','#3f6b62'],motif:'glass',chapters:[
+{t:'A Visitor',mood:'nstwmns',keys:'early morning young woman dressed fear died words speckled band bright tonight',ck:[
+['Early one morning,','Certa manhã, bem cedo,'],
+['a young woman came to Baker Street.','uma jovem veio à Baker Street.'],
+['She was dressed in black,','Ela estava vestida de preto,'],
+['and her face was grey with fear.','e seu rosto estava cinzento de medo.'],
+['"Sherlock Holmes," she said,','"Sherlock Holmes", disse ela,'],
+['"my sister died two years ago.','"minha irmã morreu há dois anos.'],
+['Before she died,','Antes de morrer,'],
+['her last words were','suas últimas palavras foram'],
+['"the speckled band."','"a faixa malhada".'],
+['Now I hear strange sounds at night,','Agora ouço sons estranhos à noite,'],
+['and I am afraid."','e estou com medo."'],
+['Holmes looked at me,','Holmes olhou para mim,'],
+['and his eyes were bright.','e seus olhos brilhavam.'],
+['"Watson," he said,','"Watson", disse ele,'],
+['"we go to her house tonight."','"vamos à casa dela hoje à noite."']]},
+{t:'The Snake',mood:'ssmgmsgnn',keys:'waited hours suddenly whistle jumped rope stick snake spots evil stepfather hole mystery solved quietly',ck:[
+['That night, we sat in the dark','Naquela noite, sentamos no escuro'],
+["in the sister's old room.",'no antigo quarto da irmã.'],
+['We waited for hours.','Esperamos por horas.'],
+['Suddenly, we heard a soft whistle.','De repente, ouvimos um assobio suave.'],
+['Holmes jumped up','Holmes pulou de pé'],
+['and hit the bell rope with his stick.','e bateu na corda da campainha com a bengala.'],
+['Something moved on the rope.','Alguma coisa se mexeu na corda.'],
+['It was not a band.','Não era uma faixa.'],
+['It was a snake,','Era uma cobra,'],
+['yellow with brown spots!','amarela com manchas marrons!'],
+['Her evil stepfather sent it','O padrasto cruel dela a mandava'],
+['through a hole in the wall.','por um buraco na parede.'],
+['"The mystery is solved, Watson,"','"O mistério está resolvido, Watson",'],
+['said Holmes quietly.','disse Holmes baixinho.']]}]},
+
+{id:'treasure',title:'Treasure Island',pt:'A Ilha do Tesouro',author:'Robert Louis Stevenson',year:1883,genre:'aventura',level:'A2',c:['#0d3446','#2b8090'],motif:'map',chapters:[
+{t:'The Old Pirate',mood:'nnnsnsg',keys:'inn sea sailor stay scar chest sang found map treasure',ck:[
+['My name is Jim Hawkins.','Meu nome é Jim Hawkins.'],
+['My mother and I had a small inn','Minha mãe e eu tínhamos uma pequena estalagem'],
+['near the sea.','perto do mar.'],
+['One day, an old sailor came to stay.','Um dia, um velho marinheiro veio se hospedar.'],
+['He had a scar on his face','Ele tinha uma cicatriz no rosto'],
+['and a big sea chest.','e um grande baú de marinheiro.'],
+['He sang loudly every night:','Ele cantava alto toda noite:'],
+["\"Fifteen men on a dead man's chest!\"",'"Quinze homens no baú do morto!"'],
+['When he died,','Quando ele morreu,'],
+['I opened his chest','abri o baú dele'],
+['and found an old map.','e encontrei um mapa antigo.'],
+['It was a treasure map!','Era um mapa do tesouro!']]},
+{t:'The Island',mood:'nnnwgmns',keys:'sailed weeks ship cook friendly leg parrot barrel pirate kill island adventure beginning',ck:[
+['We sailed for many weeks','Navegamos por muitas semanas'],
+['on a ship called the Hispaniola.','num navio chamado Hispaniola.'],
+['The cook was a friendly man','O cozinheiro era um homem simpático'],
+['with one leg and a parrot.','com uma perna só e um papagaio.'],
+['His name was Long John Silver.','O nome dele era Long John Silver.'],
+['One night, I hid in an apple barrel','Uma noite, me escondi num barril de maçãs'],
+['and heard him talking.','e o ouvi conversando.'],
+['He was a pirate!','Ele era um pirata!'],
+['He wanted to kill us','Ele queria nos matar'],
+['and take the treasure.','e pegar o tesouro.'],
+['The next morning, we saw the island,','Na manhã seguinte, vimos a ilha,'],
+['green and wild under the sun.','verde e selvagem sob o sol.'],
+['The adventure was just beginning.','A aventura estava só começando.']]}]},
+
+{id:'alice',title:"Alice's Adventures in Wonderland",pt:'Alice no País das Maravilhas',author:'Lewis Carroll',year:1865,genre:'fantasia',level:'A2',c:['#27406e','#6f8fd0'],motif:'watch',chapters:[
+{t:'The White Rabbit',mood:'nnmgnnsww',keys:'sitting river bored rabbit late pocket followed hole fell thought',ck:[
+['Alice was sitting by the river','Alice estava sentada perto do rio'],
+['with her sister.','com a irmã.'],
+['She was bored.','Ela estava entediada.'],
+['Suddenly, a white rabbit ran past her.','De repente, um coelho branco passou correndo por ela.'],
+['"Oh dear! I am late!" said the Rabbit.','"Ai, ai! Estou atrasado!", disse o Coelho.'],
+['He took a watch out of his pocket','Ele tirou um relógio do bolso'],
+['and ran on.','e continuou correndo.'],
+['Alice jumped up and followed him','Alice deu um pulo e o seguiu'],
+['into a large hole.','para dentro de um buraco grande.'],
+['Down, down, down she fell.','Para baixo, para baixo, ela caiu.'],
+['"Will the fall never end?"','"Essa queda nunca vai acabar?",'],
+['she thought.','pensou ela.']]},
+{t:'Drink Me',mood:'ntswggg',keys:'bottom found beautiful garden table bottle drink drank became curiouser',ck:[
+['At the bottom,','No fundo,'],
+['Alice found a little door.','Alice encontrou uma portinha.'],
+['Behind it was a beautiful garden,','Atrás dela havia um jardim lindo,'],
+['but she was too big.','mas ela era grande demais.'],
+['On a table, she saw a bottle.','Numa mesa, ela viu uma garrafinha.'],
+['It said: "DRINK ME."','Estava escrito: "BEBA-ME".'],
+['Alice drank it,','Alice bebeu,'],
+['and she became very, very small!','e ficou muito, muito pequena!'],
+['"How strange!" she said.','"Que estranho!", disse ela.'],
+['"Curiouser and curiouser!"','"Cada vez mais curioso!"']]}]},
+
+{id:'time',title:'The Time Machine',pt:'A Máquina do Tempo',author:'H. G. Wells',year:1895,genre:'ficcao',level:'B1',c:['#0f1c2e','#3b6d94'],motif:'hourglass',chapters:[
+{t:'The Machine',mood:'nnsngtw',keys:'traveller showed machine metal glass travel time laughed touched lever disappeared week tired dirty future',ck:[
+['My friend, the Time Traveller,','Meu amigo, o Viajante do Tempo,'],
+['showed us a small machine.','nos mostrou uma pequena máquina.'],
+['It was made of metal and glass.','Era feita de metal e vidro.'],
+['"This machine can travel through time,"','"Esta máquina pode viajar no tempo",'],
+['he said.','disse ele.'],
+['We laughed.','Nós rimos.'],
+['But he touched a small lever,','Mas ele tocou numa pequena alavanca,'],
+['and the machine disappeared!','e a máquina desapareceu!'],
+['A week later, he came back,','Uma semana depois, ele voltou,'],
+['tired and dirty.','cansado e sujo.'],
+['"I have been to the future,"','"Eu estive no futuro",'],
+['he said.','disse ele.']]},
+{t:'The Year 802,701',mood:'nnnnsmm',keys:'traveled year world beautiful gentle people lived creatures deep ground hated light hunted',ck:[
+['He traveled to the year 802,701.','Ele viajou até o ano 802.701.'],
+['The world was a beautiful garden.','O mundo era um jardim lindo.'],
+['Small, gentle people lived there.','Pessoas pequenas e gentis viviam lá.'],
+['They were called the Eloi.','Eles se chamavam Eloi.'],
+['But at night, other creatures came','Mas à noite, outras criaturas vinham'],
+['from deep under the ground.','das profundezas da terra.'],
+['They were pale and hated the light.','Eram pálidas e odiavam a luz.'],
+['They were the Morlocks,','Eram os Morlocks,'],
+['and they hunted the Eloi.','e caçavam os Eloi.']]}]},
+
+{id:'aesop',title:"Aesop's Fables",pt:'Fábulas de Esopo',author:'Esopo',year:-600,genre:'fabulas',level:'A1',c:['#34461a','#86a043'],motif:'tortoise',chapters:[
+{t:'The Tortoise and the Hare',mood:'ngnnngn',keys:'hare laughed tortoise slow race fast stopped never finish steady wins',ck:[
+['A hare laughed at a tortoise.','Uma lebre riu de uma tartaruga.'],
+['"You are so slow!" he said.','"Você é tão lenta!", disse a lebre.'],
+["\"Let's have a race,\" said the tortoise.",'"Vamos apostar uma corrida", disse a tartaruga.'],
+['The hare ran fast','A lebre correu rápido'],
+['and then stopped to sleep.','e depois parou para dormir.'],
+['The tortoise walked slowly,','A tartaruga andou devagar,'],
+['but she never stopped.','mas nunca parou.'],
+['When the hare woke up,','Quando a lebre acordou,'],
+['the tortoise was at the finish line!','a tartaruga estava na linha de chegada!'],
+['Slow and steady wins the race.','Devagar e sempre se vence a corrida.']]},
+{t:'The Fox and the Grapes',mood:'nnmtn',keys:'hungry fox grapes vine sweet ready reach last away ripe sour easy hate',ck:[
+['A hungry fox saw some grapes','Uma raposa faminta viu umas uvas'],
+['high on a vine.','no alto de uma videira.'],
+['They looked sweet and ready to eat.','Pareciam doces e prontas para comer.'],
+['The fox jumped and jumped,','A raposa pulou e pulou,'],
+['but she could not reach them.','mas não conseguiu alcançá-las.'],
+['At last, she walked away and said,','Por fim, ela foi embora e disse:'],
+['"They are not ripe. They are sour!"','"Não estão maduras. Estão azedas!"'],
+['It is easy to hate','É fácil desprezar'],
+['what you cannot have.','o que você não pode ter.']]},
+{t:'The Boy Who Cried Wolf',mood:'ngnnmgn',keys:'shepherd sheep village shouted wolf people help boy real nobody believes liar truth',ck:[
+['A young shepherd watched his sheep','Um jovem pastor cuidava das ovelhas'],
+['near a village.','perto de uma aldeia.'],
+['He was bored,','Ele estava entediado,'],
+['so he shouted, "Wolf! Wolf!"','então gritou: "Lobo! Lobo!"'],
+['The people ran to help him,','As pessoas correram para ajudá-lo,'],
+['but there was no wolf.','mas não havia lobo nenhum.'],
+['The boy laughed.','O menino riu.'],
+['The next day, a real wolf came.','No dia seguinte, um lobo de verdade apareceu.'],
+['"Wolf! Wolf!" he cried,','"Lobo! Lobo!", ele gritou,'],
+['but nobody came.','mas ninguém veio.'],
+['Nobody believes a liar,','Ninguém acredita num mentiroso,'],
+['even when he tells the truth.','nem quando ele diz a verdade.']]}]},
+
+{id:'pride',title:'Pride and Prejudice',pt:'Orgulho e Preconceito',author:'Jane Austen',year:1813,genre:'romance',level:'B1',c:['#5e2436','#c07385'],motif:'flower',chapters:[
+{t:'The Ball',mood:'nngnssnw',keys:'truth known rich single wife moved happy daughters ball danced oldest pretty enough decided dislike',ck:[
+['It is a truth known to all','É uma verdade conhecida por todos'],
+['that a rich single man','que um homem rico e solteiro'],
+['must want a wife.','deve querer uma esposa.'],
+['When Mr. Bingley moved to the town,','Quando o Sr. Bingley se mudou para a cidade,'],
+['Mrs. Bennet was very happy.','a Sra. Bennet ficou muito feliz.'],
+['She had five daughters!','Ela tinha cinco filhas!'],
+['At a ball, Bingley danced with Jane,','Num baile, Bingley dançou com Jane,'],
+['the oldest and most beautiful.','a mais velha e a mais bonita.'],
+['His friend, Mr. Darcy, did not dance.','O amigo dele, o Sr. Darcy, não dançou.'],
+['He looked at Elizabeth and said,','Ele olhou para Elizabeth e disse:'],
+['"She is not pretty enough for me."','"Ela não é bonita o bastante para mim."'],
+['Elizabeth heard him and laughed.','Elizabeth o ouviu e riu.'],
+['She decided to dislike him.','Ela decidiu não gostar dele.']]},
+{t:'The Letter',mood:'swngnntw',keys:'months surprised love angry proud unkind answered gave letter read understood wrong pride prejudice kept apart',ck:[
+['Months later, Darcy surprised Elizabeth.','Meses depois, Darcy surpreendeu Elizabeth.'],
+['"I love you," he said.','"Eu amo você", disse ele.'],
+['But Elizabeth was angry.','Mas Elizabeth estava com raiva.'],
+['"You are proud and unkind,"','"Você é orgulhoso e cruel",'],
+['she answered.','ela respondeu.'],
+['The next day, he gave her a letter.','No dia seguinte, ele lhe deu uma carta.'],
+['She read it again and again.','Ela a leu várias e várias vezes.'],
+['Slowly, she understood','Aos poucos, ela entendeu'],
+['that she was wrong about him.','que estava errada sobre ele.'],
+['Pride and prejudice','O orgulho e o preconceito'],
+['had kept them apart.','os tinham mantido separados.']]}]},
+
+{id:'frog',title:'The Celebrated Jumping Frog',pt:'A Célebre Rã Saltadora',author:'Mark Twain',year:1865,genre:'humor',level:'B1',c:['#3d5a17','#c9a83a'],motif:'frog',chapters:[
+{t:'Jim Smiley',mood:'nnnngn',keys:'loved bet horses dogs birds caught frog months taught jump higher county proud',ck:[
+['Jim Smiley loved to bet.','Jim Smiley adorava apostar.'],
+['He bet on horses, on dogs,','Ele apostava em cavalos, em cachorros,'],
+['and even on birds in the sky.','e até em pássaros no céu.'],
+['One day, he caught a frog',"Um dia, ele pegou uma rã"],
+["and called him Dan'l Webster.","e a chamou de Dan'l Webster."],
+['For three months,','Durante três meses,'],
+['Jim taught him to jump.','Jim a ensinou a pular.'],
+['Soon, that frog could jump','Logo, aquela rã conseguia pular'],
+['higher than any frog in the county!','mais alto que qualquer rã do condado!'],
+['Jim was very proud of him.','Jim tinha muito orgulho dela.']]},
+{t:'The Bet',mood:'nnnwgnsg',keys:'stranger anything special forty dollars second mouth lead balls race move money left picked angry',ck:[
+['A stranger came to town.','Um forasteiro chegou à cidade.'],
+["\"I don't see anything special",'"Não vejo nada de especial'],
+['about that frog," he said.','nessa rã", disse ele.'],
+['Jim bet forty dollars.','Jim apostou quarenta dólares.'],
+['While Jim looked for a second frog,','Enquanto Jim procurava uma segunda rã,'],
+["the stranger opened the frog's mouth",'o forasteiro abriu a boca da rã'],
+['and filled it with small lead balls.','e a encheu de chumbinhos.'],
+['When the race started,','Quando a disputa começou,'],
+["Dan'l could not move!","Dan'l não conseguia se mexer!"],
+['The stranger took the money and left.','O forasteiro pegou o dinheiro e foi embora.'],
+['Later, Jim picked up his frog,','Depois, Jim pegou sua rã,'],
+['and lead balls fell out!','e caíram chumbinhos!'],
+['He was so angry!','Ele ficou com tanta raiva!']]}]}
+];
+const ORIG=[
+{id:'lighthouse',orig:true,title:'The Lighthouse',pt:'O Farol',genre:'terror',level:'A2',c:['#121b25','#3f5a6c'],motif:'lighthouse',chapters:[
+{t:'The New Job',keys:'needed job advertisement keeper pay fisherman boat calm careful disappeared',ck:[
+['Tom needed a job,','Tom precisava de um emprego,'],
+['and he did not have much money.','e não tinha muito dinheiro.'],
+['One day, he saw a small advertisement:','Um dia, ele viu um pequeno anúncio:'],
+['"Lighthouse keeper wanted.','"Procura-se faroleiro.'],
+['Good pay. Live alone on the island."','Bom salário. Morar sozinho na ilha."'],
+['Tom liked silence,','Tom gostava de silêncio,'],
+['so he took the job.','então aceitou o emprego.'],
+['An old fisherman took him','Um velho pescador o levou'],
+['to the island in his boat.','até a ilha no seu barco.'],
+['The sea was calm,','O mar estava calmo,'],
+['but the fisherman looked nervous.','mas o pescador parecia nervoso.','s'],
+['"Be careful at night," he said.','"Tome cuidado à noite", disse ele.','w'],
+['"The last keeper disappeared."','"O último faroleiro desapareceu."','w'],
+['Tom laughed.','Tom riu.'],
+['"I am not afraid of the dark,"','"Não tenho medo do escuro",'],
+['he answered.','respondeu ele.'],
+['The boat left,','O barco foi embora,','s'],
+['and Tom was alone.','e Tom ficou sozinho.']]},
+{t:'The First Night',keys:'tall stairs cleaned turned notebook knocking nobody outside wet footprints sand',ck:[
+['The lighthouse was tall and white.','O farol era alto e branco.'],
+['Inside, there were one hundred stairs','Lá dentro, havia cem degraus'],
+['up to the big light.','até a grande luz.'],
+['Tom cleaned the glass','Tom limpou o vidro'],
+['and turned on the light.','e acendeu a luz.'],
+['Then he made some coffee','Depois, fez um café'],
+['and wrote in his notebook:','e escreveu no caderno:'],
+['"Day one. Everything is fine."','"Dia um. Está tudo bem."'],
+['At midnight, he woke up.','À meia-noite, ele acordou.','s'],
+['Someone was knocking on the door.','Alguém estava batendo na porta.','m'],
+['Knock. Knock. Knock.','Toc. Toc. Toc.','w'],
+['But there was nobody else','Mas não havia mais ninguém'],
+['on the island.','na ilha.'],
+['Tom opened the door slowly.','Tom abriu a porta devagar.','s'],
+['Outside, there was only the wind','Lá fora, havia apenas o vento'],
+['and wet footprints in the sand.','e pegadas molhadas na areia.','m']]},
+{t:'The Old Notebook',keys:'answers another belonged pages normal weather fish different knocks follow closed',ck:[
+['In the morning, Tom looked for answers.','De manhã, Tom procurou respostas.'],
+['Under his bed, he found another notebook.','Debaixo da cama, encontrou outro caderno.'],
+['It belonged to the last keeper.','Pertencia ao último faroleiro.','s'],
+['The first pages were normal:','As primeiras páginas eram normais:'],
+['weather, ships, and fish.','o tempo, navios e peixes.'],
+['But the last pages were different.','Mas as últimas páginas eram diferentes.','s'],
+['"Someone knocks every night.','"Alguém bate toda noite.','w'],
+['The footprints come from the sea','As pegadas vêm do mar'],
+['and go back to the sea.','e voltam para o mar.'],
+['Tonight, I will open the door','Hoje à noite, vou abrir a porta'],
+['and follow them."','e segui-las."'],
+['That was the last page.','Essa era a última página.','t'],
+['Tom closed the notebook.','Tom fechou o caderno.'],
+['His hands were cold.','As mãos dele estavam frias.','m']]},
+{t:'The Voice from the Sea',keys:'waves huge rain windows voice please straight toward rocks crash shouted safe gone thank',ck:[
+['That night, a storm came.','Naquela noite, veio uma tempestade.','s'],
+['The waves were huge,','As ondas eram enormes,'],
+['and the rain hit the windows.','e a chuva batia nas janelas.'],
+['At midnight, the knocking began again.','À meia-noite, as batidas começaram de novo.','m'],
+['Then Tom heard a voice:','Então Tom ouviu uma voz:'],
+['"Turn off the light... please."','"Apague a luz... por favor."','w'],
+['Tom looked through the window.','Tom olhou pela janela.'],
+['A ship was coming','Um navio estava vindo'],
+['straight toward the rocks!','direto para as rochas!','g'],
+['If he turned off the light,','Se ele apagasse a luz,'],
+['the ship would crash.','o navio iria bater.'],
+['"No!" Tom shouted.','"Não!", gritou Tom.','g'],
+['He kept the light on all night.','Ele deixou a luz acesa a noite toda.'],
+['In the morning, the ship was safe,','De manhã, o navio estava a salvo,'],
+['and the footprints were gone.','e as pegadas tinham sumido.'],
+['On the last page of the old notebook,','Na última página do caderno antigo,'],
+['there was a new line:','havia uma nova linha:','s'],
+['"Thank you, Tom."','"Obrigado, Tom."','w']]}]},
+
+{id:'painting',orig:true,title:'The Missing Painting',pt:'O Quadro Desaparecido',genre:'misterio',level:'A2',c:['#2b1d12','#a8783a'],motif:'frame',chapters:[
+{t:'Monday Morning',keys:'detective phone rang museum stole famous painting worth director beard alarm locked keys',ck:[
+['Clara Lima was a young detective','Clara Lima era uma jovem detetive'],
+['in São Paulo.','em São Paulo.'],
+['On Monday morning, her phone rang.','Na segunda de manhã, o telefone dela tocou.'],
+['"Detective Lima, come to the City Museum!','"Detetive Lima, venha ao Museu da Cidade!','g'],
+['Someone stole our most famous painting!"','Alguém roubou nosso quadro mais famoso!"','g'],
+['The painting was called "The Blue Bird."','O quadro se chamava "O Pássaro Azul".'],
+['It was worth ten million dollars.','Valia dez milhões de dólares.'],
+['At the museum, the director was waiting.','No museu, o diretor estava esperando.'],
+['He was a tall man with a grey beard.','Era um homem alto, de barba grisalha.'],
+['"The alarm did not ring," he said.','"O alarme não tocou", disse ele.','s'],
+['"The doors were locked all night.','"As portas ficaram trancadas a noite toda.'],
+['Only three people have the keys."','Só três pessoas têm as chaves."','s'],
+['Clara opened her notebook.','Clara abriu o caderno.'],
+["\"Then let's talk to those three people.\"",'"Então vamos falar com essas três pessoas."']]},
+{t:'Three Keys',keys:'guard asleep cleaner bus ticket shows third himself empty detail nail shiny interesting',ck:[
+['The first person was the guard, Pedro.','A primeira pessoa era o segurança, Pedro.'],
+['"I was here all night," he said.','"Fiquei aqui a noite toda", disse ele.'],
+['"But I fell asleep for one hour."','"Mas dormi por uma hora."','t'],
+['The second person was the cleaner, Rosa.','A segunda pessoa era a faxineira, Rosa.'],
+["\"I left at ten o'clock,\" she said.",'"Saí às dez horas", disse ela.'],
+['"My bus ticket shows the time."','"Minha passagem de ônibus mostra o horário."'],
+['The third person was the director himself.','A terceira pessoa era o próprio diretor.'],
+['"I was at home with my wife," he said.','"Eu estava em casa com minha esposa", disse ele.'],
+['Clara looked at the empty wall.','Clara olhou para a parede vazia.','s'],
+['There was a small detail:','Havia um pequeno detalhe:'],
+['the nail in the wall','o prego na parede'],
+['was new and shiny.','era novo e brilhante.','s'],
+['"Interesting," she said quietly.','"Interessante", disse ela baixinho.','w']]},
+{t:'The Clue',keys:'workshop paint brushes photo copy receipt trash shipping company box paris',ck:[
+['Clara went to the museum workshop.','Clara foi até a oficina do museu.'],
+['There, she found paint, brushes,','Lá, ela encontrou tinta, pincéis'],
+['and a photo of "The Blue Bird."','e uma foto de "O Pássaro Azul".'],
+['The paint on the brushes was still wet.','A tinta nos pincéis ainda estava molhada.','s'],
+['"Someone made a copy here," she thought.','"Alguém fez uma cópia aqui", pensou ela.','m'],
+['Then she found a receipt in the trash.','Depois, ela achou um recibo no lixo.'],
+['It was from a shipping company.','Era de uma transportadora.'],
+['A large box went to Paris last week.','Uma caixa grande foi para Paris na semana passada.'],
+['The name on the receipt','O nome no recibo'],
+["was the director's name.",'era o nome do diretor.','g']]},
+{t:'The Truth',keys:'office sold calmly thief red prove anything showed case',ck:[
+['Clara met the director in his office.','Clara encontrou o diretor no escritório dele.'],
+['"You sold the real painting,"','"O senhor vendeu o quadro verdadeiro",'],
+['she said calmly.','disse ela com calma.','s'],
+['"You put a copy on the wall,','"Colocou uma cópia na parede'],
+['and last night you took the copy away.','e ontem à noite tirou a cópia de lá.'],
+['You wanted everyone to think','Queria que todos pensassem'],
+['that a thief stole it."','que um ladrão o roubou."'],
+["The director's face became red.",'O rosto do diretor ficou vermelho.','m'],
+['"You cannot prove anything!"','"Você não pode provar nada!"','g'],
+['Clara showed him the receipt from Paris.','Clara mostrou o recibo de Paris.'],
+['The director sat down and closed his eyes.','O diretor se sentou e fechou os olhos.','t'],
+['A week later, "The Blue Bird"','Uma semana depois, "O Pássaro Azul"'],
+['came back to the City Museum.','voltou ao Museu da Cidade.'],
+['And Clara got a new case.','E Clara ganhou um novo caso.']]}]},
+
+{id:'mars',orig:true,title:'Signal from Mars',pt:'Sinal de Marte',genre:'ficcao',level:'B1',c:['#2a120d','#c4572d'],motif:'planet',chapters:[
+{t:'The Signal',keys:'mars base dome youngest nineteen computers noise signal desert impossible captain',ck:[
+['In the year 2090,','No ano 2090,'],
+['six people lived on Mars.','seis pessoas viviam em Marte.'],
+['Their home was a small base','A casa deles era uma pequena base'],
+['under a glass dome.','sob uma cúpula de vidro.'],
+['Lia was the youngest.','Lia era a mais nova.'],
+['She was nineteen and loved computers.','Tinha dezenove anos e adorava computadores.'],
+['One night, her computer','Uma noite, o computador dela'],
+['made a strange noise.','fez um barulho estranho.','s'],
+['Beep. Beep-beep. Beep.','Bip. Bip-bip. Bip.','w'],
+['It was a signal,','Era um sinal,'],
+['and it came from the desert,','e vinha do deserto,'],
+['far away from the base.','longe da base.','m'],
+['"That is impossible," said Captain Ruth.','"Isso é impossível", disse a comandante Ruth.'],
+['"Nobody lives out there."','"Ninguém vive lá fora."','s']]},
+{t:'The Desert',keys:'space suits drove rover across pink stronger mountain humans already opening',ck:[
+['The next morning, Lia and Captain Ruth','Na manhã seguinte, Lia e a comandante Ruth'],
+['put on their space suits.','vestiram os trajes espaciais.'],
+['They drove a small rover','Elas dirigiram um pequeno jipe'],
+['across the red desert.','pelo deserto vermelho.'],
+['The sky was pink,','O céu era rosado,'],
+['and the sun looked small and cold.','e o sol parecia pequeno e frio.'],
+['After three hours,','Depois de três horas,'],
+['the signal became stronger.','o sinal ficou mais forte.','s'],
+['Then they saw it:','Então elas viram:','s'],
+['a metal door in the side of a mountain.','uma porta de metal na encosta de uma montanha.'],
+['It was very old,','Era muito antiga,'],
+['and it was not made by humans.','e não tinha sido feita por humanos.','m'],
+['"We must go back," said Ruth.','"Precisamos voltar", disse Ruth.','m'],
+['But the door was already opening.','Mas a porta já estava se abrindo.','g']]},
+{t:'The Room of Lights',keys:'tunnel lights round crystals center shining touched pictures appeared rivers forests',ck:[
+['Inside, there was a long tunnel.','Lá dentro, havia um túnel comprido.','s'],
+['Blue lights turned on','Luzes azuis se acendiam'],
+['as they walked.','conforme elas andavam.'],
+['At the end, there was a round room','No fim, havia uma sala redonda'],
+['full of crystals.','cheia de cristais.'],
+['In the center, a crystal was shining','No centro, um cristal brilhava'],
+['and making the same sound: beep, beep.','e fazia o mesmo som: bip, bip.','w'],
+['Lia touched it.','Lia tocou nele.','s'],
+['Suddenly, pictures appeared in the air.','De repente, imagens apareceram no ar.','g'],
+['They showed Mars a long time ago,','Elas mostravam Marte muito tempo atrás,'],
+['with blue rivers and green forests.','com rios azuis e florestas verdes.'],
+['"People lived here before us,"','"Pessoas viveram aqui antes de nós",'],
+['Lia whispered.','sussurrou Lia.','w']]},
+{t:'The Message',keys:'message language copied worked finally care planet earth listened shone',ck:[
+['The last picture showed a message','A última imagem mostrava uma mensagem'],
+['in a strange language.','numa língua estranha.'],
+['Lia copied it to her computer.','Lia copiou para o computador.'],
+['Back at the base,','De volta à base,'],
+['she worked on it for many days.','ela trabalhou nisso por muitos dias.'],
+['Finally, she understood the words:','Finalmente, ela entendeu as palavras:','s'],
+['"Take care of your planet.','"Cuidem do seu planeta.','w'],
+['We did not take care of ours."','Nós não cuidamos do nosso."','t'],
+['Lia sent the message to Earth.','Lia mandou a mensagem para a Terra.'],
+['For the first time in many years,','Pela primeira vez em muitos anos,'],
+['people on Earth stopped and listened.','as pessoas na Terra pararam e escutaram.'],
+['And on Mars, the crystal','E em Marte, o cristal'],
+['shone one last time','brilhou uma última vez'],
+['and went dark.','e se apagou.','t']]}]},
+
+{id:'coffee',orig:true,title:'The Coffee Shop on Fifth Street',pt:'A Cafeteria da Rua Cinco',genre:'romance',level:'A2',c:['#3a2317','#b88259'],motif:'cup',chapters:[
+{t:'A Wrong Order',keys:'study music bought coffee shop perfect order asked waiter chocolate sorry free kind',ck:[
+['Ana moved from Brazil to New York','Ana se mudou do Brasil para Nova York'],
+['to study music.','para estudar música.'],
+['Every morning, she bought coffee','Toda manhã, ela comprava café'],
+['at a small shop on Fifth Street.','numa pequena cafeteria da Rua Cinco.'],
+['Her English was not perfect,','O inglês dela não era perfeito,'],
+['and she was always nervous to order.','e ela sempre ficava nervosa para pedir.'],
+['One day, she asked for a black coffee,','Um dia, ela pediu um café preto,'],
+['but the waiter gave her a hot chocolate.','mas o atendente lhe deu um chocolate quente.'],
+["\"I'm sorry,\" he said with a smile.",'"Desculpe", disse ele com um sorriso.'],
+['"I think I heard you wrong.','"Acho que entendi errado.'],
+['This one is free."','Este é de graça."','w'],
+['His name was Sam.','O nome dele era Sam.'],
+['He had kind eyes','Ele tinha olhos gentis'],
+['and paint on his hands.','e tinta nas mãos.']]},
+{t:'Small Talk',keys:'please getting better painted during piano beaches miss window maybe',ck:[
+['The next day, Ana came back.','No dia seguinte, Ana voltou.'],
+['"Black coffee, please,"','"Café preto, por favor",'],
+['she said slowly.','disse ela devagar.'],
+['Sam laughed.','Sam riu.'],
+['"Perfect! Your English is getting better."','"Perfeito! Seu inglês está melhorando."','g'],
+['Soon, they talked every morning.','Logo, eles conversavam toda manhã.'],
+['Sam painted pictures at night','Sam pintava quadros à noite'],
+['and worked at the coffee shop','e trabalhava na cafeteria'],
+['during the day.','durante o dia.'],
+['Ana told him about her piano','Ana contou a ele sobre o piano dela'],
+['and about the beaches in Brazil.','e sobre as praias do Brasil.'],
+['"I miss the sun," she said.','"Sinto falta do sol", disse ela.','t'],
+['Sam looked out the window','Sam olhou pela janela'],
+['at the grey city.','para a cidade cinzenta.'],
+['"Maybe I can paint it for you,"','"Talvez eu possa pintá-lo para você",'],
+['he said.','disse ele.','w']]},
+{t:'The Concert',keys:'december concert audience row raised cup played beautifully package sunny',ck:[
+['In December, Ana had her first concert.','Em dezembro, Ana teve seu primeiro concerto.'],
+['She was very nervous.','Ela estava muito nervosa.','m'],
+['Before she started,','Antes de começar,'],
+['she looked at the audience.','ela olhou para a plateia.'],
+['Sam was in the third row.','Sam estava na terceira fila.'],
+['He smiled and raised his coffee cup.','Ele sorriu e levantou o copo de café.'],
+['Ana laughed, and her fear disappeared.','Ana riu, e o medo dela desapareceu.'],
+['She played beautifully.','Ela tocou lindamente.'],
+['After the concert,','Depois do concerto,'],
+['Sam gave her a package.','Sam lhe deu um pacote.'],
+['Inside was a painting:','Dentro havia um quadro:'],
+['a sunny beach with a small piano','uma praia ensolarada com um pequeno piano'],
+['in the sand.','na areia.','w']]},
+{t:'Fifth Street',keys:'yes know kissed cheek work worried note meet park question',ck:[
+['"Did you paint this for me?"','"Você pintou isso para mim?",'],
+['Ana asked.','perguntou Ana.'],
+['"Yes," Sam said.','"Sim", disse Sam.'],
+['"I wanted to give you some sun."','"Eu queria te dar um pouco de sol."','w'],
+['Ana did not know what to say,','Ana não sabia o que dizer,'],
+['so she kissed him on the cheek.','então o beijou no rosto.','w'],
+['The next morning,','Na manhã seguinte,'],
+['Sam was not at work.','Sam não estava no trabalho.','s'],
+['Ana felt worried.','Ana ficou preocupada.','t'],
+['But on her cup, there was a note:','Mas no copo dela havia um bilhete:'],
+['"Black coffee for Ana.','"Café preto para a Ana.'],
+['Meet me at the park at five.','Me encontre no parque às cinco.'],
+['I have a question for you."','Tenho uma pergunta para você."','w'],
+['Ana smiled.','Ana sorriu.'],
+['Maybe New York was not so grey','Talvez Nova York não fosse tão cinzenta'],
+['after all.','afinal.']]}]}
+];
+ORIG.push({id:'jungle',orig:true,path:true,title:'The Lost Temple',pt:'O Templo Perdido',genre:'aventura',level:'A2',c:['#10301f','#4f8a4a'],motif:'temple',chapters:[
+{id:'start',t:'The Map',keys:'explorer rainforest grandfather temple gold camp backpack water knife path wide',
+choices:[['Follow the river','Seguir o rio','river'],['Go into the forest','Entrar na floresta','forest']],ck:[
+['You are a young explorer','Você é um jovem explorador'],
+['in the Amazon rainforest.','na floresta amazônica.'],
+['Your grandfather left you an old map.','Seu avô deixou para você um mapa antigo.'],
+['It shows a lost temple','Ele mostra um templo perdido'],
+['full of gold.','cheio de ouro.','s'],
+['This morning, you left your camp','Hoje de manhã, você saiu do acampamento'],
+['with a backpack, water, and a knife.','com uma mochila, água e uma faca.'],
+['After two hours, the path ends.','Depois de duas horas, a trilha acaba.','s'],
+['On your left, there is a wide river.','À sua esquerda, há um rio largo.'],
+['On your right, there is a dark forest.','À sua direita, há uma floresta escura.'],
+['The map says nothing.','O mapa não diz nada.','w'],
+['What do you do?','O que você faz?','s']]},
+{id:'river',t:'The River',keys:'walk along canoe between trees moving watching crocodile swims',
+choices:[['Jump into the canoe and paddle fast','Pular na canoa e remar rápido','canoe'],['Walk away quietly along the river','Afastar-se em silêncio pela margem','bank']],ck:[
+['You walk along the river for an hour.','Você caminha pela margem do rio por uma hora.'],
+['The water is brown and slow.','A água é marrom e lenta.'],
+['Then you see an old canoe','Então você vê uma canoa velha'],
+['between the trees.','entre as árvores.'],
+['It looks strong enough.','Parece forte o suficiente.'],
+['But something is moving in the water.','Mas alguma coisa está se mexendo na água.','s'],
+['Two yellow eyes are watching you.','Dois olhos amarelos estão observando você.','m'],
+['It is a crocodile!','É um crocodilo!','g'],
+['It swims slowly toward the canoe.','Ele nada devagar em direção à canoa.','s']]},
+{id:'forest',t:'The Forest',keys:'hot birds sing above rock monkey jumps takes runs shout branch almost seems',
+choices:[['Chase the monkey','Correr atrás do macaco','monkey'],['Climb a tall tree to look around','Subir numa árvore alta para olhar em volta','tree']],ck:[
+['The forest is dark and hot.','A floresta é escura e quente.'],
+['Strange birds sing above you.','Pássaros estranhos cantam acima de você.'],
+['You stop to drink some water','Você para para beber um pouco de água'],
+['and put the map on a rock.','e põe o mapa numa pedra.'],
+['Suddenly, a small monkey','De repente, um macaquinho'],
+['jumps down from a tree,','pula de uma árvore,','g'],
+['takes your map, and runs away!','pega o seu mapa e sai correndo!'],
+['"Hey! Come back!" you shout.','"Ei! Volte aqui!", você grita.','g'],
+['The monkey stops on a branch','O macaco para num galho'],
+['and looks at you.','e olha para você.'],
+['It almost seems to smile.','Parece até que ele está sorrindo.','w']]},
+{id:'canoe',t:'A Wet Ending',end:'bad',keys:'paddle stays behind feet hole comes sinks swim shore alive gone',ck:[
+['You jump into the canoe','Você pula na canoa'],
+['and paddle as fast as you can.','e rema o mais rápido que consegue.','g'],
+['The crocodile stays behind.','O crocodilo fica para trás.'],
+['You laugh.','Você ri.'],
+['"Too slow, my friend!"','"Lento demais, meu amigo!"','g'],
+['But then your feet feel cold.','Mas então seus pés ficam frios.','s'],
+['There is a hole in the canoe!','Tem um buraco na canoa!','m'],
+['Water comes in fast,','A água entra rápido,'],
+['and soon the canoe sinks.','e logo a canoa afunda.','m'],
+['You swim back to the shore,','Você nada de volta até a margem,'],
+['wet and tired, but alive.','molhado e cansado, mas vivo.','t'],
+['Your map is gone forever.','Seu mapa se perdeu para sempre.','t'],
+['Maybe the temple will wait','Talvez o templo espere'],
+['for another day.','por outro dia.','t']]},
+{id:'bank',t:'The Stone Steps',end:'good',keys:'further stone steps plants climb top push flashlight shines everywhere proud',ck:[
+['You walk away very quietly.','Você se afasta em silêncio.','w'],
+['The crocodile watches you,','O crocodilo observa você,'],
+['but it does not follow.','mas não vem atrás.'],
+['Further along the river,','Mais adiante no rio,'],
+['you find stone steps under the plants.','você encontra degraus de pedra sob as plantas.','s'],
+['You climb them, one by one.','Você sobe por eles, um por um.','s'],
+['At the top, there is a huge stone door','No alto, há uma enorme porta de pedra'],
+['with a picture of the sun.','com um desenho do sol.'],
+['You push it, and it opens.','Você empurra, e ela se abre.','m'],
+['Inside, the light from your flashlight','Lá dentro, a luz da sua lanterna'],
+['shines on gold everywhere!','brilha sobre ouro por todo lado!','g'],
+['You found the lost temple!','Você encontrou o templo perdido!','g'],
+['Your grandfather would be proud.','Seu avô ficaria orgulhoso.','t']]},
+{id:'monkey',t:'The Monkey Knows',end:'good',keys:'run after front covered drops pull faces sits eats banana',ck:[
+['You run after the monkey.','Você corre atrás do macaco.','g'],
+['It jumps from tree to tree,','Ele pula de árvore em árvore,'],
+['always a little in front of you.','sempre um pouco à sua frente.'],
+['Finally, it stops in front of a wall','Finalmente, ele para diante de um muro'],
+['covered with green plants.','coberto de plantas verdes.','s'],
+['It drops the map at your feet.','Ele larga o mapa aos seus pés.'],
+['You pull the plants away,','Você arranca as plantas,'],
+['and behind them you see stone faces.','e atrás delas vê rostos de pedra.','m'],
+['It is the lost temple!','É o templo perdido!','g'],
+['The monkey sits on a stone','O macaco senta numa pedra'],
+['and eats a banana.','e come uma banana.'],
+['"Thank you, my little friend,"','"Obrigado, meu amiguinho",'],
+['you say with a smile.','você diz com um sorriso.','w']]},
+{id:'tree',t:'Black Clouds',end:'neutral',keys:'climb hills something shining clouds down camp know tomorrow continues',ck:[
+['You climb a very tall tree.','Você sobe numa árvore muito alta.'],
+['From the top, you can see everything:','Lá de cima, você consegue ver tudo:'],
+['the river, the hills,','o rio, os morros'],
+['and the green sea of trees.','e o mar verde de árvores.'],
+['Far away, you see something gold','Lá longe, você vê algo dourado'],
+['shining between the trees.','brilhando entre as árvores.','s'],
+['The temple!','O templo!','g'],
+['But black clouds are coming fast.','Mas nuvens negras estão chegando rápido.','m'],
+['A storm!','Uma tempestade!','m'],
+['You climb down','Você desce'],
+['and run back to your camp.','e corre de volta ao acampamento.'],
+['Now you know where the temple is.','Agora você sabe onde fica o templo.','s'],
+['Tomorrow, the adventure continues.','Amanhã, a aventura continua.','w']]}]});
+const BOOKS=[...ORIG,{id:'usher',title:'The Fall of the House of Usher',pt:'A Queda da Casa de Usher',author:'Edgar Allan Poe',year:1839,genre:'terror',level:'A2',c:['#1c1a2b','#4a4560'],motif:'house',chapters:CH},...MORE];
+const WRE=/([\p{L}']+)/u;
+BOOKS.forEach(b=>b.chapters.forEach(c=>c.en=c.ck.map(k=>k[0]).join(' ')));
+function groups(c){const out=[];let g=[];for(const k of c.ck){g.push(k);if(/[.!?]"?$/.test(k[0])){out.push(g);g=[]}}if(g.length)out.push(g);return out}
+
+const DICT={};
+`a|ə|um, uma
+afraid|əˈfreɪd|com medo
+alive|əˈlaɪv|vivo
+alone|əˈloʊn|sozinho
+also|ˈɔːlsoʊ|também
+am|æm|sou, estou
+and|ænd|e
+around|əˈraʊnd|ao redor de
+as|æz|como
+autumn|ˈɔːtəm|outono
+behind|bɪˈhaɪnd|atrás
+below|bɪˈloʊ|abaixo, embaixo
+black|blæk|preto, negro
+body|ˈbɑːdi|corpo
+both|boʊθ|ambos, os dois
+brother|ˈbrʌðər|irmão
+came|keɪm|veio (passado de come)
+carried|ˈkærid|carregou, carregamos (passado de carry)
+cold|koʊld|frio
+color|ˈkʌlər|cor
+could|kʊd|podia, conseguia
+crack|kræk|rachadura
+cracks|kræks|rachaduras
+cried|kraɪd|gritou, chorou (passado de cry)
+dark|dɑːrk|escuro; a escuridão
+day|deɪ|dia
+days|deɪz|dias
+dead|dɛd|morto
+died|daɪd|morreu, morreram (passado de die)
+door|dɔːr|porta
+down|daʊn|para baixo
+eyes|aɪz|olhos
+face|feɪs|rosto
+feeling|ˈfiːlɪŋ|sensação, sentimento
+fell|fɛl|caiu (passado de fall)
+felt|fɛlt|senti (passado de feel)
+few|fjuː|poucos; a few = alguns
+filled|fɪld|encheu (passado de fill)
+friend|frɛnd|amigo
+from|frʌm|de, desde
+full|fʊl|cheio
+grey|ɡreɪ|cinza
+had|hæd|tinha (passado de have)
+halls|hɔːlz|corredores, salões
+hand|hænd|mão
+he|hiː|ele
+heard|hɜːrd|ouvi, ouviu (passado de hear)
+heart|hɑːrt|coração
+her|hɜːr|ela, dela
+his|hɪz|dele, seu
+holds|hoʊldz|segura, prende
+house|haʊs|casa
+i|aɪ|eu
+if|ɪf|se
+in|ɪn|em, dentro de
+into|ˈɪntuː|para dentro de
+it|ɪt|ele, ela (coisa)
+lake|leɪk|lago
+later|ˈleɪtər|depois, mais tarde
+like|laɪk|como
+little|ˈlɪtəl|pequeno; a little = um pouco
+long|lɔːŋ|longo, comprido
+madeline|ˈmædəlɪn|Madeline (nome)
+me|miː|me, mim
+mind|maɪnd|mente
+most|moʊst|a maior parte
+my|maɪ|meu, minha
+night|naɪt|noite
+nights|naɪts|noites
+not|nɑːt|não
+of|ʌv|de
+old|oʊld|velho, antigo
+on|ɑːn|em, sobre
+opened|ˈoʊpənd|abriu (passado de open)
+out|aʊt|para fora
+pale|peɪl|pálido
+put|pʊt|colocar; colocamos (passado igual)
+ran|ræn|correu, descia (passado de run)
+roderick|ˈrɑːdərɪk|Roderick (nome)
+rode|roʊd|cavalguei (passado de ride)
+roof|ruːf|telhado
+room|ruːm|quarto, sala
+saw|sɔː|vi, viu (passado de see)
+servant|ˈsɜːrvənt|criado, servo
+seven|ˈsɛvən|sete
+shaking|ˈʃeɪkɪŋ|tremendo
+she|ʃiː|ela
+sick|sɪk|doente
+silent|ˈsaɪlənt|silencioso
+sister|ˈsɪstər|irmã
+sky|skaɪ|céu
+sleep|sliːp|dormir
+slept|slɛpt|dormia (passado de sleep)
+slowly|ˈsloʊli|devagar
+small|smɔːl|pequeno
+someone|ˈsʌmwʌn|alguém
+sound|saʊnd|som
+still|stɪl|ainda
+stood|stʊd|estava de pé (passado de stand)
+storm|stɔːrm|tempestade
+strange|streɪndʒ|estranho
+strong|strɔːŋ|forte
+terrible|ˈtɛrəbəl|terrível
+that|ðæt|que; aquele, aquela
+the|ðə|o, a, os, as
+then|ðɛn|então
+there|ðɛr|lá, ali
+they|ðeɪ|eles, elas
+thin|θɪn|fino
+this|ðɪs|este, esta
+through|θruː|através de, por
+to|tuː|para, a, até
+told|toʊld|contou, disse (passado de tell)
+tomb|tuːm|túmulo
+took|tʊk|levou (passado de take)
+trees|triːz|árvores
+under|ˈʌndər|debaixo de
+usher|ˈʌʃər|Usher (sobrenome)
+very|ˈvɛri|muito
+walking|ˈwɔːkɪŋ|andando
+walls|wɔːlz|paredes
+was|wʌz|era, estava (passado de be)
+we|wiː|nós
+weak|wiːk|fraco
+were|wɜːr|eram, estavam
+when|wɛn|quando
+whispered|ˈwɪspərd|sussurrou (passado de whisper)
+white|waɪt|branco
+wild|waɪld|selvagem, descontrolado
+wind|wɪnd|vento
+above|əˈbʌv|acima de
+almost|ˈɔːlmoʊst|quase
+along|əˈlɔːŋ|ao longo de, pela margem de
+amazon|ˈæməzɑːn|Amazônia, Amazonas
+backpack|ˈbækpæk|mochila
+banana|bəˈnænə|banana
+between|bɪˈtwiːn|entre
+branch|bræntʃ|galho
+camp|kæmp|acampamento
+canoe|kəˈnuː|canoa
+chase|tʃeɪs|perseguir, correr atrás
+climb|klaɪm|subir, escalar
+clouds|klaʊdz|nuvens
+comes|kʌmz|vem, entra
+continues|kənˈtɪnjuːz|continua
+covered|ˈkʌvərd|coberto
+crocodile|ˈkrɑːkədaɪl|crocodilo
+does|dʌz|auxiliar (he does not = ele não)
+drops|drɑːps|larga, deixa cair
+eats|iːts|come
+ends|ɛndz|acaba, termina
+everywhere|ˈɛvriwɛr|por todo lado
+explorer|ɪkˈsplɔːrər|explorador
+faces|ˈfeɪsɪz|rostos
+feel|fiːl|sentir; ficar
+feet|fiːt|pés
+find|faɪnd|encontrar
+flashlight|ˈflæʃlaɪt|lanterna
+forest|ˈfɔːrɪst|floresta
+front|frʌnt|frente; in front of = na frente de
+further|ˈfɜːrðər|mais adiante
+gold|ɡoʊld|ouro; dourado
+grandfather|ˈɡrænfɑːðər|avô
+hey|heɪ|ei
+hills|hɪlz|morros, colinas
+jumps|dʒʌmps|pula
+knife|naɪf|faca
+laugh|læf|rir
+look|lʊk|olhar
+looks|lʊks|olha; parece
+lost|lɔːst|perdido
+monkey|ˈmʌŋki|macaco
+moving|ˈmuːvɪŋ|mexendo-se, movendo-se
+nothing|ˈnʌθɪŋ|nada
+opens|ˈoʊpənz|abre
+paddle|ˈpædəl|remar
+path|pæθ|trilha, caminho
+plants|plænts|plantas
+pull|pʊl|puxar, arrancar
+push|pʊʃ|empurrar
+rainforest|ˈreɪnfɔːrɪst|floresta tropical
+right|raɪt|direita; certo
+rock|rɑːk|pedra, rocha
+run|rʌn|correr
+runs|rʌnz|corre
+says|sɛz|diz
+seems|siːmz|parece
+shines|ʃaɪnz|brilha
+shore|ʃɔːr|margem, praia
+shout|ʃaʊt|gritar
+sing|sɪŋ|cantar
+sinks|sɪŋks|afunda
+sits|sɪts|senta
+stays|steɪz|fica
+steps|stɛps|degraus
+stone|stoʊn|pedra; de pedra
+stops|stɑːps|para
+swim|swɪm|nadar
+swims|swɪmz|nada
+takes|teɪks|pega, leva
+temple|ˈtɛmpəl|templo
+tomorrow|təˈmɑːroʊ|amanhã
+top|tɑːp|topo, alto
+tree|triː|árvore
+wait|weɪt|esperar
+walk|wɔːk|andar, caminhar
+watches|ˈwɑːtʃɪz|observa
+watching|ˈwɑːtʃɪŋ|observando
+water|ˈwɔːtər|água
+where|wɛr|onde
+wide|waɪd|largo
+across|əˈkrɔːs|através de, pelo
+advertisement|ˌædvərˈtaɪzmənt|anúncio
+after|ˈæftər|depois de
+air|ɛr|ar
+alarm|əˈlɑːrm|alarme
+already|ɔːlˈrɛdi|já
+always|ˈɔːlweɪz|sempre
+ana|ˈɑːnə|Ana (nome)
+another|əˈnʌðər|outro
+answers|ˈænsərz|respostas
+appeared|əˈpɪrd|apareceram (passado de appear)
+asked|æskt|pediu; perguntou (passado de ask)
+asleep|əˈsliːp|dormindo; fell asleep = adormeceu
+audience|ˈɔːdiəns|plateia, público
+base|beɪs|base
+be|biː|ser, estar
+beach|biːtʃ|praia
+beaches|ˈbiːtʃɪz|praias
+beard|bɪrd|barba
+beautifully|ˈbjuːtɪfli|lindamente
+bed|bɛd|cama
+beep|biːp|bip
+began|bɪˈɡæn|começou (passado de begin)
+belonged|bɪˈlɔːŋd|pertencia (passado de belong)
+better|ˈbɛtər|melhor
+bird|bɜːrd|pássaro
+boat|boʊt|barco
+bought|bɔːt|comprava, comprou (passado de buy)
+box|bɑːks|caixa
+brazil|brəˈzɪl|Brasil
+brushes|ˈbrʌʃɪz|pincéis
+bus|bʌs|ônibus
+calm|kɑːm|calmo
+calmly|ˈkɑːmli|com calma
+captain|ˈkæptɪn|capitão, comandante
+care|kɛr|cuidado; take care of = cuidar de
+careful|ˈkɛrfəl|cuidadoso; be careful = tome cuidado
+case|keɪs|caso
+center|ˈsɛntər|centro
+cheek|tʃiːk|bochecha, rosto
+chocolate|ˈtʃɔːklət|chocolate
+city|ˈsɪti|cidade
+clara|ˈklærə|Clara (nome)
+cleaned|kliːnd|limpou (passado de clean)
+cleaner|ˈkliːnər|faxineira, faxineiro
+closed|kloʊzd|fechou (passado de close)
+coffee|ˈkɔːfi|café
+come|kʌm|vir
+coming|ˈkʌmɪŋ|vindo, chegando
+company|ˈkʌmpəni|empresa
+computer|kəmˈpjuːtər|computador
+computers|kəmˈpjuːtərz|computadores
+concert|ˈkɑːnsərt|concerto, show
+copied|ˈkɑːpid|copiou (passado de copy)
+copy|ˈkɑːpi|cópia
+crash|kræʃ|bater, colidir
+crystal|ˈkrɪstəl|cristal
+crystals|ˈkrɪstəlz|cristais
+cup|kʌp|xícara, copo
+december|dɪˈsɛmbər|dezembro
+desert|ˈdɛzərt|deserto
+detail|ˈdiːteɪl|detalhe
+detective|dɪˈtɛktɪv|detetive
+different|ˈdɪfərənt|diferente
+director|dəˈrɛktər|diretor
+director's|dəˈrɛktərz|do diretor
+dome|doʊm|cúpula
+doors|dɔːrz|portas
+drove|droʊv|dirigiram (passado de drive)
+during|ˈdʊrɪŋ|durante
+earth|ɜːrθ|Terra
+else|ɛls|mais (nobody else = mais ninguém)
+empty|ˈɛmpti|vazio
+english|ˈɪŋɡlɪʃ|inglês
+everyone|ˈɛvriwʌn|todo mundo, todos
+everything|ˈɛvriθɪŋ|tudo
+famous|ˈfeɪməs|famoso
+far|fɑːr|longe
+fifth|fɪfθ|quinta
+finally|ˈfaɪnəli|finalmente
+fine|faɪn|bem
+first|fɜːrst|primeiro
+fish|fɪʃ|peixe, peixes
+fisherman|ˈfɪʃərmən|pescador
+follow|ˈfɑːloʊ|seguir
+footprints|ˈfʊtprɪnts|pegadas
+forests|ˈfɔːrɪsts|florestas
+free|friː|de graça; livre
+getting|ˈɡɛtɪŋ|ficando (getting better = melhorando)
+give|ɡɪv|dar
+gone|ɡɔːn|sumido, ido
+good|ɡʊd|bom
+got|ɡɑːt|ganhou, conseguiu (passado de get)
+guard|ɡɑːrd|segurança, guarda
+hands|hændz|mãos
+himself|hɪmˈsɛlf|ele mesmo, próprio
+home|hoʊm|casa, lar
+hot|hɑːt|quente
+hour|ˈaʊər|hora
+huge|hjuːdʒ|enorme
+humans|ˈhjuːmənz|humanos
+hundred|ˈhʌndrəd|cem
+i'm|aɪm|eu sou, eu estou (I am)
+impossible|ɪmˈpɑːsəbəl|impossível
+inside|ˌɪnˈsaɪd|dentro
+interesting|ˈɪntrəstɪŋ|interessante
+job|dʒɑːb|emprego, trabalho
+keeper|ˈkiːpər|guardião; lighthouse keeper = faroleiro
+keys|kiːz|chaves
+kind|kaɪnd|gentil, bondoso
+kissed|kɪst|beijou (passado de kiss)
+knock|nɑːk|toc; bater (na porta)
+knocking|ˈnɑːkɪŋ|batendo; batidas
+knocks|nɑːks|bate
+know|noʊ|saber, conhecer
+language|ˈlæŋɡwɪdʒ|língua, idioma
+lia|ˈliːə|Lia (nome)
+lighthouse|ˈlaɪthaʊs|farol
+lights|laɪts|luzes
+liked|laɪkt|gostava (passado de like)
+lima|ˈliːmə|Lima (sobrenome)
+listened|ˈlɪsənd|escutaram (passado de listen)
+live|lɪv|morar, viver
+lives|lɪvz|vive, mora
+locked|lɑːkt|trancado
+making|ˈmeɪkɪŋ|fazendo
+mars|mɑːrz|Marte
+maybe|ˈmeɪbi|talvez
+meet|miːt|encontrar
+message|ˈmɛsɪdʒ|mensagem
+met|mɛt|encontrou (passado de meet)
+million|ˈmɪljən|milhão
+miss|mɪs|sentir falta de
+monday|ˈmʌndeɪ|segunda-feira
+mountain|ˈmaʊntən|montanha
+much|mʌtʃ|muito
+museum|mjuˈziːəm|museu
+music|ˈmjuːzɪk|música
+nail|neɪl|prego
+needed|ˈniːdɪd|precisava (passado de need)
+new|nuː|novo
+nineteen|ˌnaɪnˈtiːn|dezenove
+noise|nɔɪz|barulho
+normal|ˈnɔːrməl|normal
+note|noʊt|bilhete
+notebook|ˈnoʊtbʊk|caderno
+o'clock|əˈklɑːk|horas (ten o'clock = dez horas)
+off|ɔːf|desligado (turn off = desligar, apagar)
+office|ˈɔːfɪs|escritório
+only|ˈoʊnli|só, apenas
+open|ˈoʊpən|abrir
+opening|ˈoʊpənɪŋ|abrindo
+order|ˈɔːrdər|pedir; pedido
+our|aʊr|nosso, nossa
+ours|aʊrz|o nosso
+outside|ˌaʊtˈsaɪd|lá fora
+package|ˈpækɪdʒ|pacote
+page|peɪdʒ|página
+pages|ˈpeɪdʒɪz|páginas
+paint|peɪnt|tinta; pintar
+painted|ˈpeɪntɪd|pintava (passado de paint)
+painting|ˈpeɪntɪŋ|quadro, pintura
+paris|ˈpærɪs|Paris
+park|pɑːrk|parque
+paulo|ˈpaʊloʊ|Paulo (São Paulo)
+pay|peɪ|salário; pagar
+pedro|ˈpeɪdroʊ|Pedro (nome)
+perfect|ˈpɜːrfɪkt|perfeito
+person|ˈpɜːrsən|pessoa
+phone|foʊn|telefone
+photo|ˈfoʊtoʊ|foto
+piano|piˈænoʊ|piano
+picture|ˈpɪktʃər|imagem, quadro
+pictures|ˈpɪktʃərz|imagens, quadros
+pink|pɪŋk|rosa
+planet|ˈplænɪt|planeta
+played|pleɪd|tocou (passado de play)
+please|pliːz|por favor
+prove|pruːv|provar
+question|ˈkwɛstʃən|pergunta
+rain|reɪn|chuva
+raised|reɪzd|levantou (passado de raise)
+rang|ræŋ|tocou (passado de ring)
+receipt|rɪˈsiːt|recibo
+red|rɛd|vermelho
+ring|rɪŋ|tocar (alarme, telefone)
+rivers|ˈrɪvərz|rios
+rocks|rɑːks|rochas, pedras
+rosa|ˈroʊzə|Rosa (nome)
+round|raʊnd|redondo
+rover|ˈroʊvər|jipe explorador
+row|roʊ|fila, fileira
+ruth|ruːθ|Ruth (nome)
+safe|seɪf|a salvo, seguro
+sam|sæm|Sam (nome)
+same|seɪm|mesmo
+sand|sænd|areia
+shining|ˈʃaɪnɪŋ|brilhando
+shiny|ˈʃaɪni|brilhante
+shipping|ˈʃɪpɪŋ|transporte; shipping company = transportadora
+ships|ʃɪps|navios
+shone|ʃoʊn|brilhou (passado de shine)
+shop|ʃɑːp|loja; coffee shop = cafeteria
+shows|ʃoʊz|mostra
+side|saɪd|lado, encosta
+signal|ˈsɪɡnəl|sinal
+silence|ˈsaɪləns|silêncio
+six|sɪks|seis
+smile|smaɪl|sorriso
+sold|soʊld|vendeu (passado de sell)
+sorry|ˈsɑːri|desculpe
+space|speɪs|espaço; espacial
+stairs|stɛrz|escada, degraus
+stole|stoʊl|roubou (passado de steal)
+straight|streɪt|direto, reto
+stronger|ˈstrɔːŋɡər|mais forte
+study|ˈstʌdi|estudar
+suits|suːts|trajes
+sunny|ˈsʌni|ensolarado
+são|saʊ|São (São Paulo)
+talk|tɔːk|conversar, falar
+tall|tɔːl|alto
+ten|tɛn|dez
+thank|θæŋk|agradecer; thank you = obrigado
+their|ðɛr|deles, delas
+thief|θiːf|ladrão
+think|θɪŋk|achar, pensar
+third|θɜːrd|terceiro
+those|ðoʊz|aqueles, essas
+ticket|ˈtɪkɪt|passagem, bilhete
+tom|tɑːm|Tom (nome)
+toward|tɔːrd|em direção a
+trash|træʃ|lixo
+tunnel|ˈtʌnəl|túnel
+turn|tɜːrn|virar; turn off = desligar
+turned|tɜːrnd|ligou; turned on = acendeu
+voice|vɔɪs|voz
+waiter|ˈweɪtər|garçom, atendente
+waiting|ˈweɪtɪŋ|esperando
+waves|weɪvz|ondas
+weather|ˈwɛðər|tempo, clima
+went|wɛnt|foi (passado de go)
+wet|wɛt|molhado
+window|ˈwɪndoʊ|janela
+windows|ˈwɪndoʊz|janelas
+work|wɜːrk|trabalho; trabalhar
+worked|wɜːrkt|trabalhou (passado de work)
+workshop|ˈwɜːrkʃɑːp|oficina
+worried|ˈwɜːrid|preocupado
+worth|wɜːrθ|valia; valor de
+would|wʊd|iria (condicional)
+wrote|roʊt|escreveu (passado de write)
+yes|jɛs|sim
+york|jɔːrk|York (New York = Nova York)
+youngest|ˈjʌŋɡɪst|mais novo
+your|jʊr|seu, sua
+about|əˈbaʊt|sobre
+adventure|ədˈvɛntʃər|aventura
+again|əˈɡɛn|de novo
+ago|əˈɡoʊ|atrás (two years ago = há dois anos)
+alice|ˈælɪs|Alice (nome)
+all|ɔːl|todos, tudo
+an|ən|um, uma (antes de vogal)
+angry|ˈæŋɡri|com raiva, bravo
+answered|ˈænsərd|respondeu (passado de answer)
+any|ˈɛni|qualquer
+anything|ˈɛniθɪŋ|nada (em negativas), qualquer coisa
+apart|əˈpɑːrt|separados, afastados
+apple|ˈæpəl|maçã
+are|ɑːr|são, estão
+at|æt|em, a, no
+away|əˈweɪ|embora, para longe
+back|bæk|de volta
+baker|ˈbeɪkər|Baker (nome de rua)
+ball|bɔːl|baile; bola
+balls|bɔːlz|bolas, bolinhas
+band|bænd|faixa, fita
+barrel|ˈbærəl|barril
+beat|biːt|batida
+beating|ˈbiːtɪŋ|batida, batimento
+beautiful|ˈbjuːtɪfəl|lindo, bonito
+became|bɪˈkeɪm|ficou, tornou-se (passado de become)
+been|bɪn|estado, sido (particípio de be)
+before|bɪˈfɔːr|antes
+beginning|bɪˈɡɪnɪŋ|começando
+believes|bɪˈliːvz|acredita
+bell|bɛl|sino, campainha
+bennet|ˈbɛnɪt|Bennet (sobrenome)
+bet|bɛt|apostar; apostou
+big|bɪɡ|grande
+bingley|ˈbɪŋli|Bingley (sobrenome)
+birds|bɜːrdz|pássaros
+blood|blʌd|sangue
+blue|bluː|azul
+bored|bɔːrd|entediado
+bottle|ˈbɑːtəl|garrafa
+bottom|ˈbɑːtəm|fundo
+boy|bɔɪ|menino
+bright|braɪt|brilhante
+brown|braʊn|marrom
+but|bʌt|mas
+by|baɪ|perto de, ao lado de
+called|kɔːld|chamado; chamou (passado de call)
+can|kæn|pode, consegue
+cannot|ˈkænɑːt|não pode, não consegue
+caught|kɔːt|pegou, capturou (passado de catch)
+chest|tʃɛst|baú; peito
+close|kloʊz|fechar
+cook|kʊk|cozinheiro
+cotton|ˈkɑːtən|algodão
+county|ˈkaʊnti|condado
+creatures|ˈkriːtʃərz|criaturas
+curiouser|ˈkjʊriərər|mais curioso (forma inventada por Carroll)
+dan'l|ˈdænəl|Dan'l (apelido de Daniel)
+dance|dæns|dançar
+danced|dænst|dançou (passado de dance)
+darcy|ˈdɑːrsi|Darcy (sobrenome)
+daughters|ˈdɔːtərz|filhas
+dear|dɪr|querido; oh dear = ai, meu Deus
+decided|dɪˈsaɪdɪd|decidiu (passado de decide)
+deed|diːd|ato, feito
+deep|diːp|fundo, profundo
+did|dɪd|fez (passado de do); auxiliar do passado
+dirty|ˈdɜːrti|sujo
+disappeared|ˌdɪsəˈpɪrd|desapareceu (passado de disappear)
+dislike|dɪsˈlaɪk|não gostar de, antipatizar
+do|duː|fazer; auxiliar de perguntas
+dogs|dɔːɡz|cachorros
+dollars|ˈdɑːlərz|dólares
+don't|doʊnt|não (do not)
+drank|dræŋk|bebeu (passado de drink)
+dressed|drɛst|vestido
+drink|drɪŋk|beber
+early|ˈɜːrli|cedo
+easy|ˈiːzi|fácil
+eat|iːt|comer
+eighth|eɪtθ|oitavo
+elizabeth|ɪˈlɪzəbəθ|Elizabeth (nome)
+eloi|ˈiːloʊaɪ|Eloi (povo inventado por Wells)
+end|ɛnd|acabar; fim
+enough|ɪˈnʌf|o bastante, suficiente
+even|ˈiːvən|até, mesmo
+every|ˈɛvri|todo, cada
+evil|ˈiːvəl|mau, cruel
+eye|aɪ|olho
+fall|fɔːl|queda; cair
+fast|fæst|rápido
+fear|fɪr|medo
+fifteen|ˌfɪfˈtiːn|quinze
+finish|ˈfɪnɪʃ|chegada, fim; terminar
+five|faɪv|cinco
+floor|flɔːr|chão, piso
+followed|ˈfɑːloʊd|seguiu (passado de follow)
+for|fɔːr|para, por
+forever|fərˈɛvər|para sempre
+forty|ˈfɔːrti|quarenta
+found|faʊnd|encontrou (passado de find)
+fox|fɑːks|raposa
+friendly|ˈfrɛndli|simpático, amigável
+frog|frɔːɡ|rã, sapo
+frog's|frɔːɡz|da rã
+future|ˈfjuːtʃər|futuro
+garden|ˈɡɑːrdən|jardim
+gave|ɡeɪv|deu (passado de give)
+gentle|ˈdʒɛntəl|gentil, delicado
+glass|ɡlæs|vidro; copo
+go|ɡoʊ|ir
+grapes|ɡreɪps|uvas
+green|ɡriːn|verde
+grew|ɡruː|cresceu, ficou (passado de grow)
+ground|ɡraʊnd|chão, terra
+happy|ˈhæpi|feliz
+hare|hɛr|lebre
+hate|heɪt|odiar
+hated|ˈheɪtɪd|odiavam (passado de hate)
+have|hæv|ter
+hawkins|ˈhɔːkɪnz|Hawkins (sobrenome)
+hear|hɪr|ouvir
+help|hɛlp|ajudar
+here|hɪr|aqui
+hid|hɪd|escondeu (passado de hide)
+high|haɪ|alto
+higher|ˈhaɪər|mais alto
+him|hɪm|ele, o, lhe
+hispaniola|ˌhɪspænˈjoʊlə|Hispaniola (nome do navio)
+hit|hɪt|bateu (passado de hit)
+hole|hoʊl|buraco
+holmes|hoʊmz|Holmes (sobrenome)
+horses|ˈhɔːrsɪz|cavalos
+hours|ˈaʊərz|horas
+how|haʊ|como; que (how strange = que estranho)
+hungry|ˈhʌŋɡri|com fome, faminto
+hunted|ˈhʌntɪd|caçavam (passado de hunt)
+hurt|hɜːrt|machucar; machucou
+inn|ɪn|estalagem, pousada
+is|ɪz|é, está
+island|ˈaɪlənd|ilha
+jane|dʒeɪn|Jane (nome)
+jim|dʒɪm|Jim (nome)
+john|dʒɑːn|John (nome)
+jump|dʒʌmp|pular
+jumped|dʒʌmpt|pulou (passado de jump)
+just|dʒʌst|só, apenas
+kept|kɛpt|manteve (passado de keep)
+kill|kɪl|matar
+known|noʊn|conhecido
+large|lɑːrdʒ|grande
+last|læst|último; at last = por fim
+late|leɪt|atrasado
+laughed|læft|riu (passado de laugh)
+lead|lɛd|chumbo
+left|lɛft|foi embora (passado de leave)
+leg|lɛɡ|perna
+let's|lɛts|vamos (let us)
+letter|ˈlɛtər|carta
+lever|ˈlɛvər|alavanca
+liar|ˈlaɪər|mentiroso
+light|laɪt|luz
+line|laɪn|linha
+lived|lɪvd|viviam (passado de live)
+looked|lʊkt|olhou; pareceu (passado de look)
+louder|ˈlaʊdər|mais alto (som)
+loudly|ˈlaʊdli|alto, em voz alta
+love|lʌv|amar; amor
+loved|lʌvd|amava (passado de love)
+low|loʊ|baixo
+machine|məˈʃiːn|máquina
+mad|mæd|louco
+made|meɪd|feito (passado de make)
+man|mæn|homem
+man's|mænz|do homem
+many|ˈmɛni|muitos
+map|mæp|mapa
+men|mɛn|homens
+metal|ˈmɛtəl|metal
+midnight|ˈmɪdnaɪt|meia-noite
+money|ˈmʌni|dinheiro
+months|mʌnθs|meses
+morlocks|ˈmɔːrlɑːks|Morlocks (criaturas inventadas por Wells)
+morning|ˈmɔːrnɪŋ|manhã
+mother|ˈmʌðər|mãe
+mouth|maʊθ|boca
+move|muːv|mexer-se, mover
+moved|muːvd|mexeu-se; mudou-se (passado de move)
+mr|ˈmɪstər|Sr. (senhor)
+mrs|ˈmɪsɪz|Sra. (senhora casada)
+must|mʌst|deve
+mystery|ˈmɪstəri|mistério
+name|neɪm|nome
+near|nɪr|perto de
+nervous|ˈnɜːrvəs|nervoso
+never|ˈnɛvər|nunca
+next|nɛkst|próximo, seguinte
+no|noʊ|nenhum; não
+nobody|ˈnoʊbɑːdi|ninguém
+now|naʊ|agora
+oh|oʊ|ah, oh
+oldest|ˈoʊldɪst|mais velho
+one|wʌn|um; certo (one day = certo dia)
+other|ˈʌðər|outro
+parrot|ˈpærət|papagaio
+past|pæst|por, passando por
+people|ˈpiːpəl|pessoas
+picked|pɪkt|pegou (picked up = pegou do chão)
+pirate|ˈpaɪrət|pirata
+pocket|ˈpɑːkɪt|bolso
+police|pəˈliːs|polícia
+prejudice|ˈprɛdʒədɪs|preconceito
+pretty|ˈprɪti|bonita
+pride|praɪd|orgulho
+proud|praʊd|orgulhoso
+quick|kwɪk|rápido
+quietly|ˈkwaɪətli|baixinho, em silêncio
+rabbit|ˈræbɪt|coelho
+race|reɪs|corrida, disputa
+reach|riːtʃ|alcançar
+read|rɛd|leu (passado de read)
+ready|ˈrɛdi|pronto
+real|riːl|de verdade, real
+rich|rɪtʃ|rico
+ripe|raɪp|maduro
+river|ˈrɪvər|rio
+rope|roʊp|corda
+said|sɛd|disse (passado de say)
+sailed|seɪld|navegamos (passado de sail)
+sailor|ˈseɪlər|marinheiro
+sang|sæŋ|cantava (passado de sing)
+sat|sæt|sentamos (passado de sit)
+say|seɪ|dizer
+scar|skɑːr|cicatriz
+screamed|skriːmd|gritei (passado de scream)
+sea|siː|mar
+second|ˈsɛkənd|segundo
+see|siː|ver
+sent|sɛnt|mandou (passado de send)
+sheep|ʃiːp|ovelhas, ovelha
+shepherd|ˈʃɛpərd|pastor
+sherlock|ˈʃɜːrlɑːk|Sherlock (nome)
+ship|ʃɪp|navio
+shouted|ˈʃaʊtɪd|gritou (passado de shout)
+showed|ʃoʊd|mostrou (passado de show)
+silver|ˈsɪlvər|Silver (sobrenome); prata
+single|ˈsɪŋɡəl|solteiro
+sister's|ˈsɪstərz|da irmã
+sitting|ˈsɪtɪŋ|sentada
+slow|sloʊ|lento
+smiled|smaɪld|sorri (passado de smile)
+smiley|ˈsmaɪli|Smiley (sobrenome)
+snake|sneɪk|cobra
+so|soʊ|tão; então
+soft|sɔːft|suave, macio
+solved|sɑːlvd|resolvido
+some|sʌm|alguns, umas
+something|ˈsʌmθɪŋ|alguma coisa
+soon|suːn|logo
+sounds|saʊndz|sons
+sour|ˈsaʊər|azedo
+special|ˈspɛʃəl|especial
+speckled|ˈspɛkəld|malhado, pintado
+spots|spɑːts|manchas
+started|ˈstɑːrtɪd|começou (passado de start)
+stay|steɪ|ficar, hospedar-se
+steady|ˈstɛdi|constante, firme
+stepfather|ˈstɛpfɑːðər|padrasto
+stick|stɪk|bengala, vara
+stop|stɑːp|parar; pare
+stopped|stɑːpt|parou (passado de stop)
+stranger|ˈstreɪndʒər|forasteiro, estranho
+street|striːt|rua
+suddenly|ˈsʌdənli|de repente
+sun|sʌn|sol
+surprised|sərˈpraɪzd|surpreendeu (passado de surprise)
+sweet|swiːt|doce
+table|ˈteɪbəl|mesa
+take|teɪk|pegar, levar
+talked|tɔːkt|conversei (passado de talk)
+talking|ˈtɔːkɪŋ|conversando
+taught|tɔːt|ensinou (passado de teach)
+tells|tɛlz|diz, conta
+than|ðæn|do que
+them|ðɛm|eles, os, as
+thought|θɔːt|pensou (passado de think)
+three|θriː|três
+time|taɪm|tempo; vez
+tired|ˈtaɪərd|cansado
+tonight|təˈnaɪt|hoje à noite
+too|tuː|demais; também
+tortoise|ˈtɔːrtəs|tartaruga
+touched|tʌtʃt|tocou (passado de touch)
+town|taʊn|cidade
+travel|ˈtrævəl|viajar
+traveled|ˈtrævəld|viajou (passado de travel)
+traveller|ˈtrævələr|viajante
+treasure|ˈtrɛʒər|tesouro
+true|truː|verdade, verdadeiro
+truth|truːθ|verdade
+two|tuː|dois
+understood|ˌʌndərˈstʊd|entendeu (passado de understand)
+unkind|ʌnˈkaɪnd|cruel, grosseiro
+up|ʌp|para cima (woke up = acordou)
+us|ʌs|nós, nos
+village|ˈvɪlɪdʒ|aldeia, vila
+vine|vaɪn|videira, parreira
+vulture|ˈvʌltʃər|abutre, urubu
+waited|ˈweɪtɪd|esperamos (passado de wait)
+walked|wɔːkt|andou (passado de walk)
+wall|wɔːl|parede
+want|wɑːnt|querer
+wanted|ˈwɑːntɪd|queria (passado de want)
+watch|wɑːtʃ|relógio de bolso; observar
+watched|wɑːtʃt|cuidava, vigiava (passado de watch)
+watson|ˈwɑːtsən|Watson (sobrenome)
+webster|ˈwɛbstər|Webster (sobrenome)
+week|wiːk|semana
+weeks|wiːks|semanas
+what|wʌt|o que
+while|waɪl|enquanto
+whistle|ˈwɪsəl|assobio
+who|huː|quem
+why|waɪ|por que
+wife|waɪf|esposa
+will|wɪl|vai (futuro)
+wins|wɪnz|vence, ganha
+with|wɪð|com
+woke|woʊk|acordou (passado de wake)
+wolf|wʊlf|lobo
+woman|ˈwʊmən|mulher
+words|wɜːrdz|palavras
+world|wɜːrld|mundo
+wrong|rɔːŋ|errado
+year|jɪr|ano
+years|jɪrz|anos
+yellow|ˈjɛloʊ|amarelo
+you|juː|você
+young|jʌŋ|jovem`.split('\n').forEach(l=>{const p=l.split('|');DICT[p[0]]=[p[1],p[2]]});
+
+const KEY='ingles-livros-v1';
+const FRESH=()=>({words:{},days:{},ch:0,book:'usher',done:{},xp:0,lv:1,medals:{},ends:{},visited:{},perfect:0,quizPaid:{}});
+let S=FRESH();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+S=Object.assign(FRESH(),S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dkey(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dkey(d)};
+const INT=[0,1,3,7,14];
+const SPK='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+let toastT;
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+
+/* voz */
+/* app nativo (Capacitor): voz e lembretes do próprio celular */
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const plug=n=>NATIVE?((CAP.Plugins&&CAP.Plugins[n])||(CAP.registerPlugin&&CAP.registerPlugin(n))||null):null;
+const NTTS=plug('TextToSpeech'),LN=plug('LocalNotifications');
+let nVoices=[];
+const synth=NTTS?{cancel(){NTTS.stop().catch(()=>{})},getVoices(){return nVoices},onvoiceschanged:null}:(window.speechSynthesis||null);
+let rate=0.8,voice=null,voices=[];
+if(NTTS)NTTS.getSupportedVoices().then(r=>{nVoices=(r.voices||[]).map((v,i)=>Object.assign({},v,{idx:i}));loadVoices()}).catch(()=>{});
+if(S.emo===undefined)S.emo=true;
+/* emoção por frase: velocidade, tom, volume e pausa depois da frase */
+const MOOD={n:{r:1,p:1,v:1,gap:250,l:'Narração'},s:{r:.88,p:.9,v:.9,gap:650,l:'Suspense'},m:{r:1.08,p:1.18,v:1,gap:300,l:'Medo'},w:{r:.8,p:.85,v:.5,gap:450,l:'Sussurro'},g:{r:1.15,p:1.35,v:1,gap:500,l:'Grito'},t:{r:.84,p:.8,v:.85,gap:550,l:'Tristeza'}};
+const shortName=v=>v.name.replace(/^(Microsoft|Google|Apple)\s+/i,'').replace(/\s*\(.*\)$/,'').replace(/\s+-\s+English.*$/i,'').slice(0,18);
+function loadVoices(){
+  if(!synth)return;
+  try{const all=synth.getVoices();voices=all.filter(x=>/^en/i.test(x.lang));if(!voices.length)voices=all;
+  voice=voices.find(x=>x.voiceURI===S.voice)||voices.find(x=>/en[-_]US/i.test(x.lang))||voices[0]||null;
+  $('bVoice').textContent='Voz: '+(voice?shortName(voice):'padrão');
+  if(!$('sheet').hidden)renderVoices()}catch(e){}
+}
+if(synth)synth.onvoiceschanged=loadVoices;
+function say(txt,done,m){
+  if(!synth){toast('Seu navegador não tem leitura em voz alta');done&&done();return}
+  if(NTTS){NTTS.speak({text:txt,lang:voice?voice.lang:'en-US',rate:Math.min(2,rate*(m?m.r:1)),pitch:m?m.p:1,volume:m?m.v:1,voice:voice&&voice.idx!=null?voice.idx:undefined,category:'playback'}).then(()=>done&&done(),()=>done&&done());return}
+  try{const u=new SpeechSynthesisUtterance(txt);u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;
+  u.rate=Math.min(2,rate*(m?m.r:1));u.pitch=m?m.p:1;u.volume=m?m.v:1;
+  if(done){u.onend=done;u.onerror=done}synth.speak(u)}catch(e){done&&done()}
+}
+function showMood(l){$('mood').hidden=!l;$('mood').textContent=l?'Interpretação: '+l:''}
+
+/* leitura */
+function sentences(t){return t.match(/[^.!?]+[.!?]+"?\s*/g)||[t]}
+const book=()=>BOOKS.find(b=>b.id===S.book)||BOOKS[0];
+const chap=()=>{const b=book();if(!(S.ch>=0&&S.ch<b.chapters.length))S.ch=0;return b.chapters[S.ch]};
+const gname=g=>(GENRES.find(x=>x[0]===g)||['',''])[1];
+const yr=y=>y<0?'séc. VI a.C.':String(y);
+function renderCh(){
+  stopListen();closePop();
+  const b=book(),c=chap(),keys=new Set(c.keys.split(' ')),nEnds=b.chapters.filter(x=>x.end).length;
+  if(c.end)reachEnd(b,c);
+  $('chTitle').textContent=b.path||b.chapters.length<2?c.t:`Capítulo ${S.ch+1}: ${c.t}`;
+  $('bkSub').textContent=`${b.pt} · ${b.orig?'História original':b.author+' ('+yr(b.year)+')'} · ${b.path?'história interativa':b.chapters.length+' capítulos'} · nível ${b.level}`;
+  $('hUsher').style.display=b.id==='usher'?'':'none';$('hGen').hidden=b.id==='usher';
+  if(b.id!=='usher')$('hGen').innerHTML=`<div class="hgt"><span>${esc(gname(b.genre))}${b.path?' · interativa':''}</span><b>${esc(b.pt)}</b><small lang="en">${esc(b.title)}</small>${b.orig?'<small> · história original</small>':''}</div><div class="hgm">${motifSvg(b)}</div>`;
+  $('hGen').style.background=`linear-gradient(120deg,${b.c[1]},${b.c[0]} 70%)`;
+  const found=(S.ends[b.id]||[]).length;
+  $('chPills').innerHTML=b.path?`<span class="pathnote">Você decide o caminho da história. Finais descobertos: ${found} de ${nEnds}.</span>${S.ch?'<button class="chp" data-restart="1">Recomeçar</button>':''}`
+    :b.chapters.map((x,i)=>`<button class="chp" role="tab" data-c="${i}" aria-current="${i===S.ch}">Cap. ${i+1}</button>`).join('');
+  const words=e=>e.split(WRE).map((t,i)=>{if(i%2===0)return esc(t);const k=t.toLowerCase();return `<span class="w${keys.has(k)?' k':''}" data-w="${k}">${t}</span>`}).join('');
+  $('text').innerHTML=groups(c).map((g,gi)=>`<span class="s" data-m="${c.mood?c.mood[gi]||'n':(g.find(k=>k[2])||[])[2]||'n'}">`+g.map(([e,p])=>`<span class="ck"><span class="ckp" lang="pt-BR">${esc(p)}</span><span class="cke">${words(e)}</span></span>`).join(' ')+'</span>').join(' ');
+  paintIl();
+  let ch='';
+  if(c.choices)ch='<p class="chq">Escolha o caminho:</p>'+c.choices.map(([e,p,to])=>`<button class="choice" data-to="${to}"><b lang="en">${esc(e)}</b><span>${esc(p)}</span></button>`).join('');
+  if(c.end){const L={good:['Final feliz!','Você encontrou o templo perdido.'],bad:['Fim da aventura...','Nem todo caminho leva ao tesouro.'],neutral:['A aventura continua','Você viu onde fica o templo, mas ainda não chegou lá.']}[c.end];
+    ch=`<div class="endcard ${c.end}"><b>${L[0]}</b><span>${L[1]} Finais descobertos: ${found} de ${nEnds}.</span><div class="endb"><button class="pill" data-restart="1">Tentar outro caminho</button><button class="pill ghost" data-lib="1">Biblioteca</button></div></div>`}
+  $('choices').innerHTML=ch;
+  $('bNext').hidden=$('bSkip').hidden=!!b.path;
+  $('bNext').textContent=S.ch<b.chapters.length-1?'Exercícios e próximo capítulo':'Exercícios e concluir livro';
+  $('gram').innerHTML=gramHtml(c);
+  paint();
+}
+function paint(){
+  document.querySelectorAll('#text .w').forEach(el=>{const o=S.words[el.dataset.w];el.classList.toggle('l',!!o&&o.s==='learn');el.classList.toggle('kn',!!o&&o.s==='known')});
+  const n=dueList().length;$('badge').hidden=!n;$('badge').textContent=n;
+}
+$('chPills').onclick=e=>{if(e.target.closest('[data-restart]'))return restartPath();const b=e.target.closest('[data-c]');if(!b)return;S.ch=+b.dataset.c;save();renderCh();scrollTo({top:0})};
+$('bNext').onclick=()=>startQuiz();
+$('bSkip').onclick=()=>advance();
+function advance(){
+  const b=book(),d=S.done[b.id]||(S.done[b.id]=[]),was=d.length===b.chapters.length;
+  if(!d.includes(S.ch)){d.push(S.ch);addXP(10)}
+  if(S.ch<b.chapters.length-1){S.ch++;save();checkMedals();renderCh();showView('vRead')}
+  else{if(!was&&d.length===b.chapters.length){addXP(20);toast(`Você concluiu "${b.pt}"! +20 XP`)}save();checkMedals();showView('vLib')}
+}
+function reachEnd(b,c){
+  const e=S.ends[b.id]||(S.ends[b.id]=[]);
+  if(!e.includes(c.id)){e.push(c.id);addXP(15);if(c.end==='good')S.happy=true;save();toast('Novo final descoberto! +15 XP');checkMedals()}
+}
+function goTo(to){const b=book(),i=b.chapters.findIndex(n=>n.id===to);if(i<0)return;S.ch=i;const v=S.visited[b.id]||(S.visited[b.id]=[]);if(!v.includes(to))v.push(to);addXP(3);save();renderCh();scrollTo({top:0,behavior:'smooth'})}
+function restartPath(){S.ch=0;save();renderCh();scrollTo({top:0,behavior:'smooth'})}
+$('choices').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.to)goTo(t.dataset.to);if(t.dataset.restart)restartPath();if(t.dataset.lib)showView('vLib')};
+
+/* gramática */
+const WREG=/[\p{L}']+/gu;
+const clean=s=>s.replace(/\s*\([^)]*\)/g,'').split(';')[0].trim();
+const CONTR={"don't":'do not',"i'm":'I am',"let's":'let us'};
+function gramHtml(c){
+  const ws=[...new Set((c.en.match(WREG)||[]).map(w=>w.toLowerCase()))],T=[];
+  const B=a=>a.map(([w,x])=>`<b lang="en">${esc(w)}</b>${x?' ('+esc(x)+')':''}`).join(', ');
+  const pr=c.en.match(/\b(was|were|is|are|am)\s+[a-z]+ing\b/i);
+  if(pr)T.push(['Ação em andamento',`<b lang="en">${esc(pr[0])}</b>: o verbo <i>be</i> + <i>-ing</i> mostra uma ação acontecendo naquele momento. ${/^(was|were)$/i.test(pr[1])?'<i>Was/were + -ing</i> = estava fazendo.':'<i>Is/are + -ing</i> = está fazendo.'}`]);
+  const ly=ws.filter(w=>/[a-z]ly$/.test(w)&&!['only','early','friendly'].includes(w)&&DICT[w]).slice(0,3);
+  if(ly.length)T.push(['Advérbios com -ly',`Juntando <i>-ly</i> a um adjetivo, você diz <i>como</i> algo acontece: ${ly.map(w=>esc(w.slice(0,-2))+' → <b lang="en">'+esc(w)+'</b>').join(', ')}.`]);
+  const cmp=ws.filter(w=>/(er|est)$/.test(w)&&DICT[w]&&/^(mais|melhor)/.test(DICT[w][1])).slice(0,3);
+  if(cmp.length)T.push(['Comparando',`<i>-er</i> quer dizer "mais" e <i>-est</i> quer dizer "o mais": ${B(cmp.map(w=>[w,clean(DICT[w][1])]))}.`]);
+  const con=ws.filter(w=>CONTR[w]);
+  if(con.length)T.push(['Contrações',`Na fala, o inglês junta palavras com apóstrofo: ${con.map(w=>'<b lang="en">'+esc(w)+'</b> = '+esc(CONTR[w])).join(', ')}.`]);
+  const pos=ws.filter(w=>/'s$/.test(w)&&!CONTR[w]&&DICT[w]);
+  if(pos.length)T.push(["Posse com 's",`<i>'s</i> mostra de quem é alguma coisa: ${B(pos.map(w=>[w,clean(DICT[w][1])]))}.`]);
+  const th=c.en.match(/\bthere (is|are|was|were)\b/i);
+  if(th)T.push(['There is / there was',`<b lang="en">${esc(th[0])}</b> quer dizer "${/^(is|are)$/i.test(th[1])?'há, tem':'havia, tinha'}". No presente: <i>there is / there are</i>. No passado: <i>there was / there were</i>.`]);
+  const past=ws.map(w=>{const m=(DICT[w]||['',''])[1].match(/passado de (\p{L}+)/u);return m?[w,m[1]]:null}).filter(Boolean);
+  const reg=past.filter(p=>/ed$/.test(p[0])).slice(0,3),irr=past.filter(p=>!/ed$/.test(p[0])).slice(0,4);
+  const pick=T.slice(0,past.length?1:2);
+  if(past.length)pick.push(['Passado simples',(reg.length?`Verbos regulares ganham <i>-ed</i>: ${B(reg)}. `:'')+(irr.length?`Os irregulares mudam de forma e vale decorar: ${B(irr)}.`:'')]);
+  if(!pick.length)return '';
+  return `<div class="gram"><b class="gh">Dica de gramática</b>${pick.map(([t,x])=>`<div class="gt"><b>${t}</b><p>${x}</p></div>`).join('')}</div>`;
+}
+
+/* exercícios */
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const toks=s=>(s.match(WREG)||[]).map(w=>w.toLowerCase());
+const unq=s=>s.replace(/["“”]/g,'').trim();
+function makeQuiz(c0){
+  const c={keys:c0.keys,ck:c0.ck.map(k=>[unq(k[0]),unq(k[1])])};
+  const keys=shuffle(c.keys.split(' ').filter(w=>DICT[w])),Q=[];
+  const pool=[...new Set(BOOKS.flatMap(b=>b.chapters.flatMap(x=>x.keys.split(' '))))].filter(w=>DICT[w]);
+  for(const w of keys.slice(0,2)){
+    const right=clean(DICT[w][1]),seen=new Set([right]),opts=[right];
+    for(const o of shuffle(pool)){const t=clean(DICT[o][1]);if(!seen.has(t)){seen.add(t);opts.push(t)}if(opts.length===4)break}
+    Q.push({k:'vocab',w,label:'Vocabulário',q:`O que significa <b lang="en">${esc(w)}</b>?`,opts:shuffle(opts),ans:right,say:w});
+  }
+  const gk=keys.slice(2).find(w=>c.ck.some(k=>toks(k[0]).includes(w)));
+  if(gk){const k=c.ck.find(k=>toks(k[0]).includes(gk)),re=new RegExp("(^|[^\\p{L}'])"+gk+"(?![\\p{L}'])",'iu');
+    Q.push({k:'gap',w:gk,label:'Complete a frase',q:`<span lang="en" class="qen">${esc(k[0]).replace(re,'$1<u>_____</u>')}</span><small>${esc(k[1])}</small>`,opts:shuffle([gk,...shuffle(keys.filter(x=>x!==gk)).slice(0,3)]),ans:gk,say:k[0],en:true})}
+  const long=shuffle(c.ck.filter(k=>k[0].length>14));
+  if(long.length>=3){const t=long[0];Q.push({k:'tr',label:'Tradução',q:`Qual frase quer dizer:<small style="font-size:17px;color:var(--ink)">${esc(t[1])}</small>`,opts:shuffle(long.slice(0,3).map(x=>x[0])),ans:t[0],say:t[0],en:true})}
+  const ord=shuffle(c.ck.filter(k=>{const n=toks(k[0]).length;return n>=4&&n<=7}))[0];
+  if(ord){const ws=ord[0].match(WREG);let sh=ws.map((w,i)=>({w,i}));for(let t=0;t<6&&sh.every((x,i)=>x.i===i);t++)sh=shuffle(sh);
+    Q.push({k:'order',label:'Monte a frase',q:`Toque nas palavras na ordem certa.<small>${esc(ord[1])}</small>`,words:sh,ans:ws.join(' '),say:ord[0]})}
+  return Q;
+}
+let QZ=null;
+function startQuiz(){const b=book(),c=chap();QZ={Q:makeQuiz(c),i:0,score:0,picked:[],answered:false,key:b.id+':'+S.ch};$('qzSub').textContent=`${b.pt} · ${c.t}`;showView('vQuiz');renderQuiz()}
+function renderQuiz(){
+  const q=QZ.Q[QZ.i];$('qzBar').style.width=Math.min(100,QZ.i/QZ.Q.length*100)+'%';
+  if(!q)return quizEnd();
+  $('qzStep').textContent=`${QZ.i+1} de ${QZ.Q.length} · ${q.label}`;
+  let x=`<div class="qq">${q.q}</div>`;
+  if(q.k==='order'){
+    x+=`<div class="ord">${QZ.picked.map((p,j)=>`<button class="tok on" data-un="${j}">${esc(p.w)}</button>`).join('')||'<span class="ph">Sua frase aparece aqui</span>'}</div>`;
+    x+=`<div class="ord src">${q.words.map((p,j)=>QZ.picked.includes(p)?`<span class="tok gone">${esc(p.w)}</span>`:`<button class="tok" data-pk="${j}">${esc(p.w)}</button>`).join('')}</div>`;
+    if(!QZ.answered)x+=`<button class="big" data-chk="1"${QZ.picked.length<q.words.length?' disabled':''}>Verificar</button>`;
+  }else x+=`<div class="opts">${q.opts.map((o,j)=>`<button class="opt${QZ.answered?(o===q.ans?' ok':o===QZ.choice?' bad':''):''}" data-op="${j}"${QZ.answered?' disabled':''}${q.en?' lang="en"':''}>${esc(o)}</button>`).join('')}</div>`;
+  if(QZ.answered)x+=`<div class="fb ${QZ.right?'ok':'bad'}"><b>${QZ.right?'Acertou!':'Quase.'}</b> ${QZ.right?'':'Resposta certa: '+esc(q.ans)+'.'}${QZ.addLearn?' A palavra foi para a sua revisão.':''}</div><button class="big" data-nx="1">${QZ.i<QZ.Q.length-1?'Continuar':'Ver resultado'}</button>`;
+  $('qz').innerHTML=x;
+}
+function answer(ok){
+  const q=QZ.Q[QZ.i];QZ.answered=true;QZ.right=ok;
+  if(ok)QZ.score++;else if(q.w&&(!S.words[q.w]||S.words[q.w].s!=='learn')){S.words[q.w]={s:'learn',box:1,due:today()};QZ.addLearn=true;save();paint()}
+  if(ok&&q.say)say(q.say);renderQuiz();
+}
+function quizEnd(){
+  const {score,Q}=QZ,b=book(),last=S.ch>=b.chapters.length-1,first=!S.quizPaid[QZ.key];
+  if(first&&!QZ.paid){QZ.paid=true;S.quizPaid[QZ.key]=1;addXP(score*2);if(score===Q.length)S.perfect=(S.perfect||0)+1;save();checkMedals()}
+  $('qzStep').textContent='Resultado';
+  $('qz').innerHTML=`<div class="res"><b>${score} de ${Q.length}</b><span>${score===Q.length?'Perfeito! Nenhum erro.':score>=Q.length-1?'Muito bem!':'Bom treino. As palavras que você errou foram para a revisão.'}</span><small>${first||QZ.paid?'+'+score*2+' XP pelos acertos':'Treino extra (o XP é contado só na primeira vez)'}</small></div><button class="big" data-qend="next">${last?'Concluir livro':'Próximo capítulo'}</button><button class="skip" data-qend="redo" style="margin-top:-10px">Refazer exercícios</button>`;
+}
+$('qz').onclick=e=>{
+  const t=e.target.closest('button');if(!t||!QZ)return;const q=QZ.Q[QZ.i],d=t.dataset;
+  if(d.op!==undefined&&!QZ.answered){QZ.choice=q.opts[+d.op];answer(QZ.choice===q.ans)}
+  else if(d.pk!==undefined&&!QZ.answered){QZ.picked.push(q.words[+d.pk]);renderQuiz()}
+  else if(d.un!==undefined&&!QZ.answered){QZ.picked.splice(+d.un,1);renderQuiz()}
+  else if(d.chk)answer(QZ.picked.map(p=>p.w).join(' ').toLowerCase()===q.ans.toLowerCase());
+  else if(d.nx){Object.assign(QZ,{i:QZ.i+1,answered:false,picked:[],choice:null,addLearn:false});renderQuiz();scrollTo({top:0})}
+  else if(d.qend==='next')advance();
+  else if(d.qend==='redo')startQuiz();
+};
+$('qzBack').onclick=()=>showView('vRead');
+
+/* XP e medalhas */
+const level=()=>Math.floor((S.xp||0)/100)+1;
+function addXP(n){if(!n)return;S.xp=(S.xp||0)+n;const lv=level();if(lv>(S.lv||1)){S.lv=lv;setTimeout(()=>toast(`Você subiu para o nível ${lv}!`),1400)}drawGoal()}
+const bookDone=b=>b.path?(S.ends[b.id]||[]).length>0:(S.done[b.id]||[]).length===b.chapters.length;
+const MEDALS=[
+['ch1','Primeiro capítulo','Termine um capítulo',()=>Object.values(S.done).some(d=>d.length)],
+['book1','Leitor','Termine um livro',()=>BOOKS.some(bookDone)],
+['book5','Devorador de livros','Termine 5 livros',()=>BOOKS.filter(bookDone).length>=5],
+['genres','Explorador','Leia capítulos de 3 gêneros',()=>new Set(BOOKS.filter(b=>(S.done[b.id]||[]).length||(S.ends[b.id]||[]).length).map(b=>b.genre)).size>=3],
+['perfect','Nota máxima','Acerte todos os exercícios de um capítulo',()=>S.perfect>0],
+['happy','Final feliz','Encontre o templo em O Templo Perdido',()=>!!S.happy],
+['ends','Todos os caminhos','Descubra os 4 finais de O Templo Perdido',()=>(S.ends.jungle||[]).length>=4],
+['streak3','Constância','Cumpra a meta 3 dias seguidos',()=>streak()>=3],
+['streak7','Uma semana','Cumpra a meta 7 dias seguidos',()=>streak()>=7],
+['words25','Vocabulário','Tenha 25 palavras em Já sei',()=>Object.values(S.words).filter(o=>o.s==='known').length>=25],
+['lv5','Nível 5','Chegue ao nível 5',()=>level()>=5]];
+const MSVG='<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M11 2h8l-3 18H8zM21 2h8l3 18h-8z" fill="currentColor" opacity=".55"/><circle cx="20" cy="31" r="14" fill="currentColor"/><path d="M20 22l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#fff" opacity=".9"/></svg>';
+function checkMedals(){const nw=MEDALS.filter(m=>!S.medals[m[0]]&&m[3]());if(!nw.length)return;nw.forEach(m=>S.medals[m[0]]=today());save();setTimeout(()=>toast('Nova medalha: '+nw.map(m=>m[1]).join(', ')),1100)}
+$('bBack').onclick=()=>showView('vLib');
+$('bTr').onclick=()=>{S.il=!S.il;save();closePop();paintIl()};
+function paintIl(){$('text').classList.toggle('il',!!S.il);$('bTr').setAttribute('aria-pressed',!!S.il)}
+const RATES=[0.6,0.8,1];
+$('bSpeed').onclick=()=>{rate=RATES[(RATES.indexOf(rate)+1)%RATES.length];$('bSpeed').textContent='Velocidade '+String(rate).replace('.',',')+'x'};
+
+let playing=false,paused=false,playId=0,pIdx=0;
+const sents=()=>[...document.querySelectorAll('#text .s')];
+function playFrom(i){
+  if(!synth){toast('Seu navegador não tem leitura em voz alta');return}
+  const ss=sents();i=Math.max(0,i);if(i>=ss.length){stopListen();return}
+  closePop();try{synth.cancel()}catch(e){}
+  const id=++playId;playing=true;paused=false;pIdx=i;
+  const step=()=>{
+    if(id!==playId)return;ss.forEach(x=>x.classList.remove('cur'));
+    if(pIdx>=ss.length){stopListen();toast('Fim do capítulo');return}
+    const s=ss[pIdx],m=S.emo?MOOD[s.dataset.m]||MOOD.n:null;
+    s.classList.add('cur');s.scrollIntoView({block:'center',behavior:'smooth'});showMood(m?m.l:'');paintPlayer();
+    say([...s.querySelectorAll('.cke')].map(x=>x.textContent).join(' '),()=>{if(id!==playId)return;pIdx++;setTimeout(step,m?m.gap:150)},m);
+  };
+  step();
+}
+function pauseListen(){playId++;playing=false;paused=true;try{synth&&synth.cancel()}catch(e){}const ss=sents();ss.forEach(x=>x.classList.toggle('cur',x===ss[pIdx]));showMood('');paintPlayer()}
+function stopListen(){playId++;playing=false;paused=false;pIdx=0;try{synth&&synth.cancel()}catch(e){}document.querySelectorAll('.s.cur').forEach(x=>x.classList.remove('cur'));showMood('');paintPlayer()}
+function toggleListen(){playing?pauseListen():playFrom(paused?pIdx:0)}
+const I_PLAY='<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',I_PAUSE='<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>';
+function paintPlayer(){
+  const on=(playing||paused)&&!$('vRead').hidden,n=sents().length;
+  $('player').hidden=!on;document.body.classList.toggle('hasp',on);
+  $('pp').innerHTML=playing?I_PAUSE:I_PLAY;$('pp').setAttribute('aria-label',playing?'Pausar':'Continuar');
+  $('plInfo').textContent=`Frase ${Math.min(pIdx+1,n)} de ${n}`;
+  $('plBar').style.width=(n?Math.min(100,(pIdx+(playing?1:0))/n*100):0)+'%';
+  $('bListen').lastElementChild.textContent=playing?'Pausar':paused?'Continuar':'Ouça';
+}
+$('bListen').onclick=toggleListen;
+$('pp').onclick=toggleListen;
+$('plPrev').onclick=()=>playFrom(pIdx-1);
+$('plNext').onclick=()=>playFrom(pIdx+1);
+$('plStop').onclick=stopListen;
+addEventListener('keydown',e=>{if(e.code==='Space'&&!$('vRead').hidden&&!e.target.closest('input,textarea,button')){e.preventDefault();toggleListen()}});
+$('bEmo').onclick=()=>{S.emo=!S.emo;save();paintEmo()};
+function paintEmo(){$('bEmo').setAttribute('aria-pressed',S.emo);$('bEmo').textContent='Emoção: '+(S.emo?'ligada':'desligada')}
+
+/* seletor de voz */
+const ACC={US:'EUA',GB:'Reino Unido',AU:'Austrália',IN:'Índia',IE:'Irlanda',ZA:'África do Sul',NZ:'Nova Zelândia',CA:'Canadá'};
+const accent=l=>ACC[(String(l).split(/[-_]/)[1]||'').toUpperCase()]||l;
+const CHECK='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+function renderVoices(){
+  const ord=l=>/US/i.test(l)?0:/GB/i.test(l)?1:2;
+  const vs=[...voices].sort((a,b)=>ord(a.lang)-ord(b.lang)||a.name.localeCompare(b.name));
+  $('vList').innerHTML=vs.length?vs.map(v=>`<li><button class="vrow" data-i="${voices.indexOf(v)}" aria-pressed="${v===voice}"><span class="lw"><b>${esc(v.name)}</b><span>${esc(accent(v.lang))}${v.localService===false?' · precisa de internet':''}</span></span>${v===voice?CHECK:''}</button></li>`).join('')
+  :'<li><span class="hint" style="margin:0">Nenhuma voz em inglês encontrada neste aparelho.</span></li>';
+}
+$('bVoice').onclick=()=>{if(!synth){toast('Seu navegador não tem leitura em voz alta');return}if(playing)pauseListen();closePop();loadVoices();$('sheet').hidden=false;renderVoices()};
+$('shClose').onclick=()=>$('sheet').hidden=true;
+$('sheet').onclick=e=>{
+  if(e.target===$('sheet')){$('sheet').hidden=true;return}
+  const b=e.target.closest('.vrow');if(!b)return;
+  voice=voices[+b.dataset.i];S.voice=voice.voiceURI;save();
+  $('bVoice').textContent='Voz: '+shortName(voice);renderVoices();
+  try{synth.cancel()}catch(err){}say('Welcome to the old house by the black lake.');
+};
+
+/* popup da palavra */
+let cur=null,curEl=null;
+function openPop(el){
+  cur=el.dataset.w;curEl=el;const d=DICT[cur];
+  $('pWord').textContent=cur;
+  $('pIpa').textContent=d?'/'+d[0]+'/':'';
+  $('pPt').innerHTML=d?esc(d[1]):`<a href="https://translate.google.com/?sl=en&tl=pt&text=${encodeURIComponent(cur)}">Traduzir no Google</a>`;
+  document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');
+  const p=$('pop');p.hidden=false;
+  const r=el.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight;
+  const x=Math.max(8,Math.min(innerWidth-pw-8,r.left+r.width/2-pw/2));
+  let y=r.top-ph-10;if(y<68)y=r.bottom+10;
+  p.style.left=x+'px';p.style.top=y+'px';
+  if(!playing)say(cur);
+}
+function closePop(){$('pop').hidden=true;document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));cur=null}
+$('text').onclick=e=>{const w=e.target.closest('.w');if(w){e.stopPropagation();cur===w.dataset.w&&curEl===w?closePop():openPop(w)}};
+document.addEventListener('click',e=>{if(!e.target.closest('#pop')&&!e.target.closest('.w'))closePop()});
+addEventListener('scroll',()=>{if(!$('pop').hidden)closePop()},{passive:true});
+$('pSay').onclick=()=>cur&&say(cur);
+function mark(w,s){
+  if(s==='learn')S.words[w]={s:'learn',box:1,due:today()};else S.words[w]={s:'known'};
+  save();paint();checkMedals();
+}
+$('pKnow').onclick=()=>{if(!cur)return;mark(cur,'known');closePop()};
+$('pLearn').onclick=()=>{if(!cur)return;const w=cur;mark(w,'learn');closePop();toast(`"${w}" foi para a revisão`)};
+
+/* revisão */
+let revQ=[],revShow=false;
+function dueList(){const t=today();return Object.keys(S.words).filter(w=>S.words[w].s==='learn'&&S.words[w].due<=t)}
+function context(w){
+  const re=new RegExp("(^|[^\\p{L}'])("+w+")(?![\\p{L}'])",'iu');
+  for(const b of BOOKS)for(const c of b.chapters)for(const g of groups(c)){const s=g.map(k=>k[0]).join(' ');if(re.test(s))return esc(s).replace(re,'$1<b>$2</b>')}
+  return '';
+}
+function renderRev(){
+  revQ=revQ.filter(w=>S.words[w]&&S.words[w].s==='learn');
+  if(!revQ.length){revQ=dueList();revShow=false}
+  const learning=Object.values(S.words).filter(o=>o.s==='learn').length;
+  $('revInfo').textContent=revQ.length?`${revQ.length} para revisar hoje · ${learning} aprendendo`:`${learning} palavras aprendendo`;
+  const c=$('card');
+  if(!revQ.length){c.innerHTML=`<div class="empty"><b>Tudo revisado</b>${learning?'Volte amanhã para a próxima rodada.':'Toque numa palavra durante a leitura e escolha "Aprender" para criar seus cartões.'}</div>`;return}
+  const w=revQ[0],d=DICT[w]||['','(sem tradução)'],o=S.words[w];
+  c.innerHTML=`<button class="say" data-a="say" aria-label="Ouvir">${SPK}</button><div class="cw" lang="en">${esc(w)}</div>
+  <div class="boxes" aria-label="Nível ${o.box} de 5">${[1,2,3,4,5].map(i=>`<i class="${i<=o.box?'f':''}"></i>`).join('')}</div>
+  <div class="ctx" lang="en">${context(w)}</div>`+
+  (revShow?`<div class="ipa">/${esc(d[0])}/</div><div class="cpt">${esc(d[1])}</div><div class="cb"><button class="no" data-a="no">Errei</button><button class="yes" data-a="yes">Lembrei</button></div>`
+  :`<button class="big" data-a="show">Mostrar tradução</button>`);
+}
+$('card').onclick=e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,w=revQ[0],o=S.words[w];
+  if(a==='say')return say(w);
+  if(a==='show'){revShow=true;return renderRev()}
+  if(a==='yes'){o.box++;revQ.shift();if(o.box>5){S.words[w]={s:'known'};toast(`"${w}" agora está em Já sei`)}else o.due=addDays(INT[o.box-1])}
+  if(a==='no'){o.box=1;o.due=today();revQ.push(revQ.shift())}
+  revShow=false;save();paint();renderRev();
+};
+
+/* palavras */
+function renderWords(){
+  const L=Object.keys(S.words).filter(w=>S.words[w].s==='learn').sort(),K=Object.keys(S.words).filter(w=>S.words[w].s==='known').sort();
+  const xp=S.xp||0,lv=level();$('lvN').textContent=lv;$('lvXp').textContent=xp+' XP';$('lvBar').style.width=(xp%100)+'%';$('lvNext').textContent=`Faltam ${100-xp%100} XP para o nível ${lv+1}`;
+  $('medals').innerHTML=MEDALS.map(([id,n,d])=>`<div class="md${S.medals[id]?' on':''}">${MSVG}<b>${n}</b><small>${S.medals[id]?'Conquistada':d}</small></div>`).join('');
+  $('stL').textContent=L.length;$('stK').textContent=K.length;
+  $('stT').textContent=Math.floor(Object.values(S.days).reduce((a,b)=>a+b,0)/60);
+  $('lLearn').innerHTML=L.length?L.map(w=>`<li><button class="sm say" data-say="${esc(w)}" aria-label="Ouvir ${esc(w)}">${SPK}</button><div class="lw"><b lang="en">${esc(w)}</b><span>${esc((DICT[w]||['',''])[1])} · nível ${S.words[w].box}/5</span></div><button class="sm" data-know="${esc(w)}">Já sei</button></li>`).join(''):'<li><span class="hint" style="margin:0">Nenhuma ainda. Marque "Aprender" durante a leitura.</span></li>';
+  $('lKnown').innerHTML=K.length?K.map(w=>`<button data-back="${esc(w)}" lang="en" title="Voltar para Aprendendo">${esc(w)}</button>`).join(''):'<span class="hint">As palavras que você marcar como "Sei" aparecem aqui.</span>';
+}
+$('vWords').onclick=e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.say)say(t.dataset.say);
+  if(t.dataset.know){mark(t.dataset.know,'known');renderWords()}
+  if(t.dataset.back){mark(t.dataset.back,'learn');toast(`"${t.dataset.back}" voltou para a revisão`);renderWords()}
+};
+let resetArm=0;
+$('bReset').onclick=()=>{
+  if(Date.now()-resetArm>4000){resetArm=Date.now();$('bReset').textContent='Toque de novo para confirmar';setTimeout(()=>$('bReset').textContent='Apagar todo o progresso',4000);return}
+  S=FRESH();save();renderLib();revQ=[];renderCh();renderWords();drawGoal();$('bReset').textContent='Apagar todo o progresso';toast('Progresso apagado');
+};
+
+/* abas */
+function showView(v){
+  if(v!=='vRead'&&playing)pauseListen();closePop();
+  document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==v);paintPlayer();
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-current',x.dataset.v===v));
+  if(v==='vRev')renderRev();if(v==='vWords')renderWords();if(v==='vLib')renderLib();
+  scrollTo({top:0});
+}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)showView(b.dataset.v)};
+
+/* biblioteca */
+const MOTIF={
+house:(f,d)=>`<path d="M12 70V36L40 14l28 22v34z" fill="${f}"/><path d="M40 16l-4 14 6 14-5 14 3 12" stroke="${d}" stroke-width="3" fill="none"/><rect x="20" y="44" width="8" height="10" fill="#f2c14e"/><path d="M0 72h80" stroke="${f}" stroke-width="2" opacity=".6"/>`,
+eye:(f,d)=>`<path d="M4 40Q40 6 76 40Q40 74 4 40z" fill="${f}"/><circle cx="40" cy="40" r="16" fill="#8fb3d1"/><circle cx="40" cy="40" r="7" fill="${d}"/><circle cx="45" cy="35" r="3" fill="#fff"/>`,
+glass:(f,d)=>`<circle cx="34" cy="34" r="18" fill="${f}" opacity=".18"/><circle cx="34" cy="34" r="22" fill="none" stroke="${f}" stroke-width="7"/><path d="M51 51l20 20" stroke="${f}" stroke-width="10" stroke-linecap="round"/>`,
+map:(f,d)=>`<path d="M4 14l22-8 28 8 22-8v60l-22 8-28-8-22 8z" fill="${f}"/><path d="M26 6v60M54 14v60" stroke="${d}" stroke-opacity=".25" stroke-width="1.5"/><path d="M12 56c10-4 16-20 30-16s14 12 20 2" stroke="${d}" stroke-width="2.5" stroke-dasharray="4 4" fill="none"/><path d="M58 26l10 10M68 26L58 36" stroke="#b4472f" stroke-width="4" stroke-linecap="round"/>`,
+watch:(f,d)=>`<rect x="35" y="5" width="10" height="9" rx="2" fill="${f}"/><circle cx="40" cy="44" r="30" fill="${f}"/><circle cx="40" cy="44" r="25" fill="none" stroke="${d}" stroke-width="2" opacity=".35"/><path d="M40 44V26M40 44l12 8" stroke="${d}" stroke-width="3.5" stroke-linecap="round"/><circle cx="40" cy="44" r="3" fill="${d}"/>`,
+hourglass:(f,d)=>`<path d="M20 8h40L40 40zM20 72h40L40 40z" fill="none" stroke="${f}" stroke-width="4" stroke-linejoin="round"/><path d="M30 16h20L40 28z" fill="${f}"/><path d="M27 70h26L40 52z" fill="${f}"/><path d="M14 6h52M14 74h52" stroke="${f}" stroke-width="6" stroke-linecap="round"/>`,
+tortoise:(f,d)=>`<path d="M10 58a28 26 0 0 1 56 0z" fill="${f}"/><path d="M22 58l8-14h16l8 14M30 44l8-12 8 12" stroke="${d}" stroke-width="2" fill="none" opacity=".45"/><ellipse cx="70" cy="52" rx="9" ry="6.5" fill="${f}"/><circle cx="72" cy="50" r="1.6" fill="${d}"/><path d="M18 58v9M56 58v9" stroke="${f}" stroke-width="7" stroke-linecap="round"/>`,
+flower:(f,d)=>[0,72,144,216,288].map(a=>`<ellipse cx="40" cy="22" rx="11" ry="17" fill="${f}" transform="rotate(${a} 40 38)"/>`).join('')+`<circle cx="40" cy="38" r="9" fill="#e8b34a"/>`,
+lighthouse:(f,d)=>`<path d="M48 16l32-9v18z" fill="#f2c14e" opacity=".5"/><path d="M28 76l5-52h14l5 52z" fill="${f}"/><path d="M31 62h18M32 48h16M33 35h14" stroke="#b4472f" stroke-width="5"/><rect x="32" y="12" width="16" height="12" fill="#f2c14e"/><path d="M28 13h24l-12-9z" fill="${f}"/><path d="M0 77h80" stroke="${f}" stroke-width="3"/>`,
+frame:(f,d)=>`<path d="M40 4L28 14M40 4l12 10" stroke="${f}" stroke-width="2"/><rect x="10" y="14" width="60" height="54" rx="2" fill="none" stroke="#e8b34a" stroke-width="7"/><rect x="16" y="20" width="48" height="42" fill="${f}" fill-opacity=".12" stroke="${f}" stroke-dasharray="4 4"/><text x="40" y="52" text-anchor="middle" font-size="28" font-family="Georgia,serif" fill="${f}">?</text>`,
+planet:(f,d)=>`<circle cx="40" cy="42" r="26" fill="${f}"/><circle cx="31" cy="34" r="5" fill="${d}" opacity=".22"/><circle cx="50" cy="52" r="7" fill="${d}" opacity=".18"/><circle cx="46" cy="30" r="3" fill="${d}" opacity=".2"/><circle cx="10" cy="10" r="2" fill="${f}"/><circle cx="70" cy="14" r="1.5" fill="${f}"/><circle cx="72" cy="70" r="2" fill="${f}"/>`,
+cup:(f,d)=>`<path d="M30 24c-4-6 4-8 0-14M42 24c-4-6 4-8 0-14" stroke="${f}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M14 30h44v20a20 20 0 0 1-20 20h-4a20 20 0 0 1-20-20z" fill="${f}"/><path d="M58 36h5a8 8 0 0 1 0 16h-5" fill="none" stroke="${f}" stroke-width="5"/><path d="M36 54l-7-7a4 4 0 0 1 7-5 4 4 0 0 1 7 5z" fill="#b4472f"/>`,
+temple:(f,d)=>`<circle cx="40" cy="16" r="9" fill="#e8b34a"/><path d="M6 76h68l-7-13H13zM15 61h50l-7-13H22zM24 46h32l-7-13H31z" fill="${f}"/><rect x="35" y="64" width="10" height="12" fill="${d}"/><path d="M2 76c6-14 10-22 4-34M78 76c-6-12-8-24-2-34" stroke="#86a043" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+frog:(f,d)=>`<ellipse cx="40" cy="52" rx="30" ry="20" fill="${f}"/><circle cx="26" cy="32" r="10" fill="${f}"/><circle cx="54" cy="32" r="10" fill="${f}"/><circle cx="26" cy="32" r="5" fill="${d}"/><circle cx="54" cy="32" r="5" fill="${d}"/><path d="M26 56q14 10 28 0" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>`};
+const motifSvg=b=>`<svg viewBox="0 0 80 80" aria-hidden="true">${MOTIF[b.motif]('#f6ecd8',b.c[0])}</svg>`;
+let gid=0;
+function cover(b){const id='cg'+(gid++);return `<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${b.c[1]}"/><stop offset="1" stop-color="${b.c[0]}"/></linearGradient></defs><rect width="120" height="160" fill="url(#${id})"/><circle cx="60" cy="70" r="46" fill="#f6ecd8" opacity=".08"/><rect x="12" y="12" width="96" height="136" rx="3" fill="none" stroke="#f6ecd8" stroke-opacity=".3"/><g transform="translate(20,30)">${MOTIF[b.motif]('#f6ecd8',b.c[0])}</g></svg>`}
+const prog=b=>b.path?Math.round((S.ends[b.id]||[]).length/b.chapters.filter(x=>x.end).length*100):Math.round((S.done[b.id]||[]).length/b.chapters.length*100);
+function openBook(id){
+  if(S.book!==id){S.book=id;const b=book(),d=S.done[id]||[];const i=b.chapters.findIndex((c,k)=>!d.includes(k));S.ch=i<0?0:i}
+  save();renderCh();showView('vRead');
+}
+function renderLib(){
+  const lf=S.lf||(S.lf={g:'all',l:'all'}),cb=book();
+  $('cont').innerHTML=`<button class="cont" data-b="${cb.id}"><div class="cv">${cover(cb)}</div><span><small>Continue lendo</small><b>${esc(cb.pt)}</b><small>${cb.path?'História interativa':`Capítulo ${S.ch+1} de ${cb.chapters.length}`}</small></span><span class="go">Ler</span></button>`;
+  $('fGenre').innerHTML=[['all','Todos'],['orig','Originais'],...GENRES].map(([k,n])=>`<button data-g="${k}" aria-pressed="${lf.g===k}">${n}</button>`).join('');
+  $('fLevel').innerHTML=[['all','Todos os níveis'],['A1','A1'],['A2','A2'],['B1','B1']].map(([k,n])=>`<button data-l="${k}" aria-pressed="${lf.l===k}">${n}</button>`).join('');
+  const list=BOOKS.filter(b=>(lf.g==='all'||b.genre===lf.g||(lf.g==='orig'&&b.orig))&&(lf.l==='all'||b.level===lf.l));
+  $('grid').innerHTML=list.length?list.map(b=>`<button class="bk" data-b="${b.id}"><div class="cv">${cover(b)}</div><span><span class="lvl">${b.level}</span><small>${esc(gname(b.genre))} · ${b.path?'interativa':b.chapters.length+' cap.'}</small></span><b>${esc(b.pt)}</b><small><span lang="en">${esc(b.title)}</span> · ${b.orig?'<span class="og">Original</span>':esc(b.author)}</small><div class="prog" aria-label="${prog(b)}% ${b.path?'dos finais descobertos':'lido'}"><i style="width:${prog(b)}%"></i></div></button>`).join('')
+  :'<p class="hint">Nenhum livro com esse filtro ainda. Experimente outro gênero ou nível.</p>';
+}
+$('vLib').onclick=e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.b)return openBook(t.dataset.b);
+  if(t.dataset.g){S.lf.g=t.dataset.g;save();renderLib()}
+  if(t.dataset.l){S.lf.l=t.dataset.l;save();renderLib()}
+};
+
+/* meta de 10 minutos */
+function streak(){
+  const d=new Date();if((S.days[dkey(d)]||0)<600)d.setDate(d.getDate()-1);
+  let n=0;while((S.days[dkey(d)]||0)>=600){n++;d.setDate(d.getDate()-1)}return n;
+}
+let hit=false;
+function drawGoal(){
+  const s=S.days[today()]||0;
+  $('gMin').textContent=`${Math.floor(s/60)} / 10 min`;
+  $('gArc').style.strokeDashoffset=100.5*(1-Math.min(s/600,1));
+  const n=streak();$('gStreak').textContent=`${n} ${n===1?'dia':'dias'} · nível ${level()}`;
+  if(s>=600&&!hit){hit=true;if(s<602)toast('Meta de hoje cumprida! Até amanhã.')}
+}
+let lastAct=Date.now(),tick=0;
+['pointerdown','scroll','keydown'].forEach(ev=>addEventListener(ev,()=>lastAct=Date.now(),{passive:true}));
+setInterval(()=>{
+  if(document.visibilityState!=='visible')return;
+  if(Date.now()-lastAct>120000&&!playing)return;
+  const k=today();S.days[k]=(S.days[k]||0)+1;if(S.days[k]%60===0)addXP(1);if(S.days[k]===600)checkMedals();
+  if(++tick%10===0)save();drawGoal();
+},1000);
+addEventListener('pagehide',save);
+
+renderCh();renderLib();drawGoal();paintEmo();loadVoices();
+if(LN){
+  $('remind').hidden=false;const R=S.rem||{on:false,time:'20:00'};$('rmOn').checked=R.on;$('rmTime').value=R.time;
+  const setRem=async()=>{
+    const on=$('rmOn').checked,time=$('rmTime').value||'20:00';S.rem={on,time};save();
+    try{await LN.cancel({notifications:[{id:1}]})}catch(e){}
+    if(!on)return toast('Lembrete desligado');
+    try{const p=await LN.requestPermissions();if(p.display!=='granted'){$('rmOn').checked=false;S.rem.on=false;save();return toast('Permita as notificações para receber o lembrete')}
+      const [hh,mm]=time.split(':').map(Number);
+      await LN.schedule({notifications:[{id:1,title:'Hora do inglês',body:'Seus 10 minutos de leitura estão esperando. Mantenha a sequência!',schedule:{on:{hour:hh,minute:mm},allowWhileIdle:true}}]});
+      toast('Lembrete diário às '+time)}catch(e){toast('Não foi possível agendar o lembrete')}
+  };
+  $('rmOn').onchange=setRem;$('rmTime').onchange=()=>{if($('rmOn').checked)setRem()};
+}
+}
+</script>
+</body>
+</html>

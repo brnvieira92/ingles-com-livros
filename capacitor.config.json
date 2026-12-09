@@ -1,0 +1,10 @@
+{
+  "appId": "com.inglescomlivros.app",
+  "appName": "Inglês com Livros",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#b4472f"
+    }
+  }
+}
