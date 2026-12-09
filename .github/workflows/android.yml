@@ -26,6 +26,14 @@ jobs:
       - name: Instalar dependências
         run: npm install
 
+      - name: Copiar as fontes para dentro do app (funciona sem internet)
+        run: |
+          mkdir -p www/fonts
+          for f in crimson-pro/files/crimson-pro-latin-400-normal crimson-pro/files/crimson-pro-latin-700-normal crimson-pro/files/crimson-pro-latin-400-italic im-fell-english/files/im-fell-english-latin-400-normal inter/files/inter-latin-400-normal inter/files/inter-latin-600-normal inter/files/inter-latin-700-normal; do
+            cp "node_modules/@fontsource/$f.woff2" www/fonts/
+          done
+          ls -la www/fonts
+
       - name: Criar o projeto Android
         run: npx cap add android
 

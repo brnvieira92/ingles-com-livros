@@ -4,13 +4,17 @@ import pathlib, re
 res = pathlib.Path('android/app/src/main/res')
 manifest = pathlib.Path('android/app/src/main/AndroidManifest.xml')
 
-# 1. Notificações (Android 13+) e acesso ao motor de voz (Android 11+)
+# 1. Notificações (Android 13+), microfone e acesso aos motores de voz (Android 11+)
 m = manifest.read_text(encoding='utf-8')
 if 'POST_NOTIFICATIONS' not in m:
     m = m.replace('</manifest>', '''    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 </manifest>''')

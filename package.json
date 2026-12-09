@@ -8,13 +8,18 @@
     "ios": "npx cap sync ios && npx cap open ios"
   },
   "dependencies": {
+    "@capacitor-community/speech-recognition": "^7.0.0",
+    "@capacitor-community/text-to-speech": "^6.0.0",
     "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
     "@capacitor/core": "^7.0.0",
     "@capacitor/ios": "^7.0.0",
-    "@capacitor/local-notifications": "^7.0.0",
-    "@capacitor-community/text-to-speech": "^6.0.0"
+    "@capacitor/local-notifications": "^7.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^7.0.0",
+    "@fontsource/crimson-pro": "^5.0.0",
+    "@fontsource/im-fell-english": "^5.0.0",
+    "@fontsource/inter": "^5.0.0"
   }
 }

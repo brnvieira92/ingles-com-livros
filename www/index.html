@@ -5,8 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inglês com Livros</title>
 <meta name="claude:search" content="Aplicativo para aprender inglês lendo histórias originais e clássicos em domínio público simplificados, numa biblioteca com capas, filtros por gênero (terror, mistério, aventura, fantasia, ficção científica, fábulas, romance, humor) e por nível (A1, A2, B1). Toque em qualquer palavra para ver pronúncia, transcrição fonética e tradução, ative a tradução intercalada com o português em vermelho acima de cada trecho em inglês, marque como Sei ou Aprender, ouça o texto em voz alta, com um player fixo de pausar, avançar e voltar frase, com a voz que escolher e com interpretação emocional por frase (sussurro, medo, grito, suspense), resolva exercícios no fim de cada capítulo (vocabulário, lacunas, tradução, montar frases), leia dicas de gramática, jogue uma história interativa com escolhas, ganhe XP, níveis e medalhas, e revise as palavras em flashcards com repetição espaçada. Visual de livro antigo com ilustração de uma casa assombrada à beira de um lago, meta diária de 10 minutos e sequência de dias. Parecido com leitores bilíngues e apps de vocabulário.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,700;1,400&family=IM+Fell+English&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>/* fontes embutidas no app: o visual funciona sem internet */
+@font-face{font-family:'Crimson Pro';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/crimson-pro-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Crimson Pro';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/crimson-pro-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Crimson Pro';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/crimson-pro-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'IM Fell English';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/im-fell-english-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format('woff2')}
+</style>
 <style>
 /* VOICE: gothic storybook, quiet and candlelit
    IDEA: an old printed novel read with a pencil in hand, words marked as you learn them
@@ -156,6 +163,7 @@ h1{font:400 clamp(28px,6vw,40px)/1.05 'IM Fell English',Georgia,serif;margin:22p
       <button class="pill ghost" id="bEmo" aria-pressed="true">Emoção: ligada</button>
       <button class="pill ghost" id="bSpeed">Velocidade 0,8x</button>
       <button class="pill ghost" id="bTr" aria-pressed="false">Tradução</button>
+      <button class="pill ghost" id="bPron" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Pronúncia</button>
     </div>
     <article id="text" class="text" lang="en"></article>
     <div id="choices" class="choices"></div>
@@ -229,7 +237,7 @@ h1{font:400 clamp(28px,6vw,40px)/1.05 'IM Fell English',Georgia,serif;margin:22p
 .md.on{color:#d9a23a}.md.on b{color:var(--ink)}
 </style>
 <div id="pop" class="pop" role="dialog" aria-label="Palavra" hidden>
-  <div class="pw"><button id="pSay" aria-label="Ouvir pronúncia"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><span id="pWord"></span></div>
+  <div class="pw"><button id="pSay" aria-label="Ouvir pronúncia"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><span id="pWord"></span><button id="pMic" class="pmic" aria-label="Praticar a pronúncia desta palavra" hidden><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
   <div id="pIpa" class="ipa"></div>
   <div id="pPt" class="pt"></div>
   <div class="pb"><button id="pKnow">Sei</button><button id="pLearn">Aprender</button></div>
@@ -286,7 +294,7 @@ h2{font:400 22px/1.2 'IM Fell English',Georgia,serif;margin:22px 0 10px}
 <main id="vWords" class="view" hidden><div class="wrap">
   <h1>Progresso</h1>
   <div class="lvcard"><div class="lvn"><span>Nível</span><b id="lvN">1</b></div><div class="lvr"><b id="lvXp">0 XP</b><div class="prog"><i id="lvBar"></i></div><small id="lvNext"></small></div></div>
-  <p class="hint">Ganhe XP: 1 por minuto de leitura, 10 por capítulo, 20 por livro concluído, 2 por acerto nos exercícios, 3 por escolha e 15 por final descoberto na história interativa.</p>
+  <p class="hint">Ganhe XP: 1 por minuto de leitura, 10 por capítulo, 20 por livro concluído, 2 por acerto nos exercícios, 3 por escolha, 15 por final descoberto na história interativa e 2 por frase bem pronunciada.</p>
   <h2>Medalhas</h2><div class="medals" id="medals"></div>
   <h2>Palavras</h2>
   <div class="stats"><div><b id="stL">0</b><span>aprendendo</span></div><div><b id="stK">0</b><span>já sei</span></div><div><b id="stT">0</b><span>min no total</span></div></div>
@@ -359,6 +367,31 @@ body.hasp .toast{bottom:156px}
   <p class="hint">Toque numa voz para ouvir uma amostra. As vozes vêm do próprio aparelho. No iPhone, dá para baixar vozes em inglês de melhor qualidade (versões "Melhorada" ou "Premium") nos ajustes de Acessibilidade › Conteúdo Falado. No Android, outras vozes ficam nas configurações de conversão de texto em voz. O caminho exato varia por modelo.</p>
 </div></div>
 <div id="mood" class="mood" hidden></div>
+<style>
+.pw .pmic{margin:-8px -8px -8px 0;color:var(--rust)}
+.prT{font:400 24px/1.45 'Crimson Pro',Georgia,serif;margin:4px 0 2px}
+.prT .ok{color:light-dark(#2f7a44,#7fd08f)}.prT .miss{color:var(--rust);text-decoration:underline wavy;text-underline-offset:4px}
+.prBtns{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0 8px}
+.mic{width:76px;height:76px;border-radius:50%;background:var(--rust);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgb(180 71 47/.35)}
+.mic .ico{width:32px;height:32px}
+.mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(180 71 47/.5)}100%{box-shadow:0 0 0 22px rgb(180 71 47/0)}}
+.prStatus{text-align:center;color:var(--mute);font-size:15px;min-height:22px;margin:0 0 10px}
+.prScore{text-align:center;margin:6px 0 10px}.prScore b{display:block;font:400 44px/1 'IM Fell English',Georgia,serif}.prScore span{font-size:15px}
+.prSaid{font-size:14px;color:var(--mute);text-align:center;margin:0 0 14px}
+.prNav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prNav button:disabled{opacity:.4}
+#prCount{font-size:13px;color:var(--mute)}
+</style>
+<div id="prSheet" class="sheet" hidden><div class="sh" role="dialog" aria-label="Treino de pronúncia">
+  <div class="shh"><b>Treino de pronúncia</b><button id="prClose" class="sm">Fechar</button></div>
+  <p class="prT" id="prText" lang="en"></p>
+  <p class="hint" id="prPt" style="margin:0"></p>
+  <div class="prBtns"><button class="pill ghost" id="prListen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Ouvir</button><button class="mic" id="prMic" aria-label="Falar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+  <p class="prStatus" id="prStatus" aria-live="polite"></p>
+  <div id="prResult"></div>
+  <div class="prNav"><button class="pill ghost" id="prPrev">Anterior</button><span id="prCount"></span><button class="pill ghost" id="prNext">Próxima</button></div>
+</div></div>
 
 <script>
 {
@@ -1820,7 +1853,7 @@ you|juː|você
 young|jʌŋ|jovem`.split('\n').forEach(l=>{const p=l.split('|');DICT[p[0]]=[p[1],p[2]]});
 
 const KEY='ingles-livros-v1';
-const FRESH=()=>({words:{},days:{},ch:0,book:'usher',done:{},xp:0,lv:1,medals:{},ends:{},visited:{},perfect:0,quizPaid:{}});
+const FRESH=()=>({words:{},days:{},ch:0,book:'usher',done:{},xp:0,lv:1,medals:{},ends:{},visited:{},perfect:0,quizPaid:{},pron:{}});
 let S=FRESH();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S=Object.assign(FRESH(),S);
@@ -2020,6 +2053,7 @@ const MEDALS=[
 ['streak3','Constância','Cumpra a meta 3 dias seguidos',()=>streak()>=3],
 ['streak7','Uma semana','Cumpra a meta 7 dias seguidos',()=>streak()>=7],
 ['words25','Vocabulário','Tenha 25 palavras em Já sei',()=>Object.values(S.words).filter(o=>o.s==='known').length>=25],
+['pron','Boa pronúncia','Acerte 70% ou mais em 10 frases faladas',()=>Object.values(S.pron||{}).filter(v=>v>=70).length>=10],
 ['lv5','Nível 5','Chegue ao nível 5',()=>level()>=5]];
 const MSVG='<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M11 2h8l-3 18H8zM21 2h8l3 18h-8z" fill="currentColor" opacity=".55"/><circle cx="20" cy="31" r="14" fill="currentColor"/><path d="M20 22l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#fff" opacity=".9"/></svg>';
 function checkMedals(){const nw=MEDALS.filter(m=>!S.medals[m[0]]&&m[3]());if(!nw.length)return;nw.forEach(m=>S.medals[m[0]]=today());save();setTimeout(()=>toast('Nova medalha: '+nw.map(m=>m[1]).join(', ')),1100)}
@@ -2167,7 +2201,10 @@ $('bReset').onclick=()=>{
 };
 
 /* abas */
-function showView(v){
+let vHist=[];
+function showView(v,back){
+  const curV=[...document.querySelectorAll('.view')].find(x=>!x.hidden);
+  if(!back&&curV&&curV.id!==v){vHist.push(curV.id);if(vHist.length>30)vHist.shift()}
   if(v!=='vRead'&&playing)pauseListen();closePop();
   document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==v);paintPlayer();
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-current',x.dataset.v===v));
@@ -2252,6 +2289,76 @@ if(LN){
       toast('Lembrete diário às '+time)}catch(e){toast('Não foi possível agendar o lembrete')}
   };
   $('rmOn').onchange=setRem;$('rmTime').onchange=()=>{if($('rmOn').checked)setRem()};
+}
+
+/* botão voltar do Android */
+const APP=plug('App');
+if(APP)APP.addListener('backButton',()=>{
+  if(!$('prSheet').hidden)return prClose();
+  if(!$('sheet').hidden){$('sheet').hidden=true;return}
+  if(!$('pop').hidden)return closePop();
+  const curV=[...document.querySelectorAll('.view')].find(x=>!x.hidden);
+  if(!curV||curV.id==='vLib'){vHist=[];return APP.minimizeApp().catch(()=>APP.exitApp())}
+  let t;do t=vHist.pop();while(t&&(t==='vQuiz'||t===curV.id));
+  showView(t||'vLib',true);
+});
+
+/* treino de pronúncia */
+const SR=plug('SpeechRecognition');
+let PR={list:[],i:0,busy:false};
+const ntok=s=>(s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().match(/[\p{L}']+/gu)||[]).map(w=>w.replace(/'/g,''));
+function lcsHits(a,b){
+  const n=a.length,m=b.length,D=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=a[i]===b[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+  const hit=new Array(n).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}
+  return hit;
+}
+const noq=s=>s.replace(/["“”]/g,'').trim();
+const sentList=()=>groups(chap()).map(g=>({en:noq(g.map(k=>k[0]).join(' ')),pt:noq(g.map(k=>k[1]).join(' '))}));
+function prOpen(list,i){if(playing)pauseListen();closePop();PR={list,i:Math.max(0,Math.min(i,list.length-1)),busy:false};$('prSheet').hidden=false;prRender()}
+function prClose(){if(PR.busy){SR.stop().catch(()=>{});PR.busy=false}$('prSheet').hidden=true}
+function prRender(res){
+  const it=PR.list[PR.i];if(!it)return;let k=0;
+  $('prText').innerHTML=it.en.split(/([\p{L}']+)/u).map((t,ix)=>{if(ix%2===0)return esc(t);const c=res?(res.hit[k++]?'ok':'miss'):'';return c?`<span class="${c}">${esc(t)}</span>`:esc(t)}).join('');
+  $('prPt').textContent=it.pt||'';
+  $('prResult').innerHTML=res?`<div class="prScore"><b>${res.score}%</b><span>${res.msg}</span></div><p class="prSaid">Você disse: "${esc(res.said)}"</p>`:'';
+  $('prStatus').textContent=PR.busy?'Ouvindo... leia em voz alta agora.':res?'Toque no microfone para tentar de novo.':'Ouça o exemplo, depois toque no microfone e leia em voz alta.';
+  $('prMic').classList.toggle('on',PR.busy);
+  const many=PR.list.length>1;$('prPrev').hidden=$('prNext').hidden=!many;
+  $('prPrev').disabled=PR.i===0;$('prNext').disabled=PR.i>=PR.list.length-1;
+  $('prCount').textContent=many?`Frase ${PR.i+1} de ${PR.list.length}`:'';
+}
+async function prListen(){
+  if(PR.busy||!SR)return;
+  try{synth&&synth.cancel()}catch(e){}
+  try{
+    const av=await SR.available();if(!av||!av.available)return toast('O reconhecimento de voz não está disponível neste celular');
+    let p=await SR.checkPermissions();if(p.speechRecognition!=='granted')p=await SR.requestPermissions();
+    if(p.speechRecognition!=='granted')return toast('Permita o uso do microfone para treinar a pronúncia');
+    PR.busy=true;prRender();
+    const r=await SR.start({language:'en-US',maxResults:5,partialResults:false,popup:false});
+    PR.busy=false;
+    const it=PR.list[PR.i],target=ntok(it.en),matches=(r&&r.matches)||[];
+    if(!matches.length){prRender();return toast('Não entendi. Tente de novo, falando perto do celular.')}
+    let best=null;
+    for(const mt of matches){const hit=lcsHits(target,ntok(mt)),sc=Math.round(hit.filter(Boolean).length/Math.max(1,target.length)*100);if(!best||sc>best.score)best={hit,score:sc,said:mt}}
+    best.msg=best.score>=90?'Excelente! Pronúncia muito clara.':best.score>=70?'Muito bem!':best.score>=40?'Quase lá. Ouça de novo e repita as palavras em vermelho.':'Tente de novo, mais devagar.';
+    const key=book().id+':'+S.ch+':'+it.en,prev=S.pron[key]||0;
+    if(best.score>prev){S.pron[key]=best.score;if(prev<70&&best.score>=70)addXP(2);save();checkMedals()}
+    prRender(best);
+  }catch(e){PR.busy=false;prRender();toast('Não consegui ouvir. Tente de novo.')}
+}
+if(SR){
+  $('bPron').hidden=false;$('pMic').hidden=false;
+  $('bPron').onclick=()=>prOpen(sentList(),playing||paused?pIdx:0);
+  $('pMic').onclick=()=>{const w=cur;if(w)prOpen([{en:w,pt:clean((DICT[w]||['',''])[1])}],0)};
+  $('prMic').onclick=prListen;
+  $('prListen').onclick=()=>{const it=PR.list[PR.i];if(it&&!PR.busy)say(it.en)};
+  $('prPrev').onclick=()=>{if(PR.i>0&&!PR.busy){PR.i--;prRender()}};
+  $('prNext').onclick=()=>{if(PR.i<PR.list.length-1&&!PR.busy){PR.i++;prRender()}};
+  $('prClose').onclick=prClose;
+  $('prSheet').onclick=e=>{if(e.target===$('prSheet'))prClose()};
 }
 }
 </script>

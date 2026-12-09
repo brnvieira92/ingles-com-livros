@@ -5,6 +5,9 @@ O app é o mesmo do protótipo, com duas diferenças que só funcionam no app in
 
 - **Voz do próprio celular:** a leitura em voz alta usa o motor de voz do Android/iOS (plugin `@capacitor-community/text-to-speech`). O navegador interno do Android não tem leitura em voz alta, por isso o plugin é necessário.
 - **Lembrete diário:** na aba Progresso aparece a opção "Me lembrar todo dia às...", que agenda uma notificação (plugin `@capacitor/local-notifications`).
+- **Treino de pronúncia:** botão "Pronúncia" na leitura e microfone no balão de cada palavra. O app ouve a frase, compara palavra por palavra e mostra a nota (plugin `@capacitor-community/speech-recognition`).
+- **Botão voltar do Android:** fecha balões e janelas, volta para a tela anterior e, na Biblioteca, minimiza o app (plugin `@capacitor/app`).
+- **Funciona sem internet:** as fontes (Crimson Pro, IM Fell English e Inter, via pacotes `@fontsource`) são copiadas para `www/fonts` durante a compilação.
 
 O progresso fica salvo no próprio celular.
 
@@ -68,6 +71,8 @@ npx cap add ios
 npx cap sync ios
 npx cap open ios
 ```
+
+Antes, acrescente em `ios/App/App/Info.plist` as chaves `NSMicrophoneUsageDescription` e `NSSpeechRecognitionUsageDescription` (texto explicando o uso do microfone no treino de pronúncia) e copie as fontes para `www/fonts` como faz o fluxo do GitHub.
 
 No Xcode, escolha seu Apple ID em "Signing & Capabilities" e rode no iPhone conectado.
 Com uma conta Apple gratuita o app funciona por 7 dias e depois precisa ser instalado de novo; para publicar na App Store é preciso a conta de desenvolvedor paga da Apple.
