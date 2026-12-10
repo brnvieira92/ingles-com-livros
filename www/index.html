@@ -171,7 +171,7 @@ h1{font:400 clamp(28px,6vw,40px)/1.05 'IM Fell English',Georgia,serif;margin:22p
     <p class="hint">Toque em qualquer palavra para ver pronúncia e tradução. Palavras em negrito são o vocabulário-chave do capítulo; as que você marcar em "Aprender" ficam destacadas e vão para a revisão.</p>
     <button class="big" id="bNext">Próximo capítulo</button>
     <button class="skip" id="bSkip">Pular exercícios e avançar</button>
-    <p class="note">História de exemplo: adaptação simplificada e original de "The Fall of the House of Usher", de Edgar Allan Poe (1839, domínio público).</p>
+    <p class="note" id="bkNote"></p>
   </div>
 </main>
 
@@ -270,7 +270,7 @@ h1{font:400 clamp(28px,6vw,40px)/1.05 'IM Fell English',Georgia,serif;margin:22p
   <h1>Revisar</h1>
   <p class="sub" id="revInfo"></p>
   <div id="card" class="card"></div>
-  <p class="hint" style="margin-top:14px">Cada acerto empurra a palavra para mais longe: amanhã, 3 dias, 7 dias, 14 dias. Depois de 4 acertos seguidos ela vira "Sei".</p>
+  <p class="hint" style="margin-top:14px">Cada acerto empurra a palavra para mais longe: amanhã, 3 dias, 7 dias, 14 dias. No quinto acerto seguido ela vira "Sei".</p>
 </div></main>
 
 <style>
@@ -294,7 +294,7 @@ h2{font:400 22px/1.2 'IM Fell English',Georgia,serif;margin:22px 0 10px}
 <main id="vWords" class="view" hidden><div class="wrap">
   <h1>Progresso</h1>
   <div class="lvcard"><div class="lvn"><span>Nível</span><b id="lvN">1</b></div><div class="lvr"><b id="lvXp">0 XP</b><div class="prog"><i id="lvBar"></i></div><small id="lvNext"></small></div></div>
-  <p class="hint">Ganhe XP: 1 por minuto de leitura, 10 por capítulo, 20 por livro concluído, 2 por acerto nos exercícios, 3 por escolha, 15 por final descoberto na história interativa e 2 por frase bem pronunciada.</p>
+  <p class="hint">Ganhe XP: 1 por minuto de estudo (leitura, exercícios ou revisão), 10 por capítulo, 20 por livro concluído, 2 por acerto nos exercícios, 3 por escolha, 15 por final descoberto na história interativa e 2 por frase bem pronunciada.</p>
   <h2>Medalhas</h2><div class="medals" id="medals"></div>
   <h2>Palavras</h2>
   <div class="stats"><div><b id="stL">0</b><span>aprendendo</span></div><div><b id="stK">0</b><span>já sei</span></div><div><b id="stT">0</b><span>min no total</span></div></div>
@@ -1080,7 +1080,7 @@ eyes|aɪz|olhos
 face|feɪs|rosto
 feeling|ˈfiːlɪŋ|sensação, sentimento
 fell|fɛl|caiu (passado de fall)
-felt|fɛlt|senti (passado de feel)
+felt|fɛlt|sentiu, senti (passado de feel)
 few|fjuː|poucos; a few = alguns
 filled|fɪld|encheu (passado de fill)
 friend|frɛnd|amigo
@@ -1743,10 +1743,10 @@ said|sɛd|disse (passado de say)
 sailed|seɪld|navegamos (passado de sail)
 sailor|ˈseɪlər|marinheiro
 sang|sæŋ|cantava (passado de sing)
-sat|sæt|sentamos (passado de sit)
+sat|sæt|sentou, sentamos (passado de sit)
 say|seɪ|dizer
 scar|skɑːr|cicatriz
-screamed|skriːmd|gritei (passado de scream)
+screamed|skriːmd|gritou, gritei (passado de scream)
 sea|siː|mar
 second|ˈsɛkənd|segundo
 see|siː|ver
@@ -1762,7 +1762,7 @@ single|ˈsɪŋɡəl|solteiro
 sister's|ˈsɪstərz|da irmã
 sitting|ˈsɪtɪŋ|sentada
 slow|sloʊ|lento
-smiled|smaɪld|sorri (passado de smile)
+smiled|smaɪld|sorriu, sorri (passado de smile)
 smiley|ˈsmaɪli|Smiley (sobrenome)
 snake|sneɪk|cobra
 so|soʊ|tão; então
@@ -1791,7 +1791,7 @@ surprised|sərˈpraɪzd|surpreendeu (passado de surprise)
 sweet|swiːt|doce
 table|ˈteɪbəl|mesa
 take|teɪk|pegar, levar
-talked|tɔːkt|conversei (passado de talk)
+talked|tɔːkt|conversou, conversei (passado de talk)
 talking|ˈtɔːkɪŋ|conversando
 taught|tɔːt|ensinou (passado de teach)
 tells|tɛlz|diz, conta
@@ -1853,7 +1853,7 @@ you|juː|você
 young|jʌŋ|jovem`.split('\n').forEach(l=>{const p=l.split('|');DICT[p[0]]=[p[1],p[2]]});
 
 const KEY='ingles-livros-v1';
-const FRESH=()=>({words:{},days:{},ch:0,book:'usher',done:{},xp:0,lv:1,medals:{},ends:{},visited:{},perfect:0,quizPaid:{},pron:{}});
+const FRESH=()=>({words:{},days:{},ch:0,book:'usher',done:{},xp:0,lv:1,medals:{},ends:{},visited:{},perfect:0,quizPaid:{},pron:{},emo:true});
 let S=FRESH();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S=Object.assign(FRESH(),S);
@@ -1910,6 +1910,7 @@ function renderCh(){
   if(c.end)reachEnd(b,c);
   $('chTitle').textContent=b.path||b.chapters.length<2?c.t:`Capítulo ${S.ch+1}: ${c.t}`;
   $('bkSub').textContent=`${b.pt} · ${b.orig?'História original':b.author+' ('+yr(b.year)+')'} · ${b.path?'história interativa':b.chapters.length+' capítulos'} · nível ${b.level}`;
+  $('bkNote').textContent=b.orig?'História original escrita para o app Inglês com Livros.':`Adaptação simplificada de "${b.title}", de ${b.author} (${yr(b.year)}, domínio público).`;
   $('hUsher').style.display=b.id==='usher'?'':'none';$('hGen').hidden=b.id==='usher';
   if(b.id!=='usher')$('hGen').innerHTML=`<div class="hgt"><span>${esc(gname(b.genre))}${b.path?' · interativa':''}</span><b>${esc(b.pt)}</b><small lang="en">${esc(b.title)}</small>${b.orig?'<small> · história original</small>':''}</div><div class="hgm">${motifSvg(b)}</div>`;
   $('hGen').style.background=`linear-gradient(120deg,${b.c[1]},${b.c[0]} 70%)`;
@@ -1946,7 +1947,7 @@ function reachEnd(b,c){
   const e=S.ends[b.id]||(S.ends[b.id]=[]);
   if(!e.includes(c.id)){e.push(c.id);addXP(15);if(c.end==='good')S.happy=true;save();toast('Novo final descoberto! +15 XP');checkMedals()}
 }
-function goTo(to){const b=book(),i=b.chapters.findIndex(n=>n.id===to);if(i<0)return;S.ch=i;const v=S.visited[b.id]||(S.visited[b.id]=[]);if(!v.includes(to))v.push(to);addXP(3);save();renderCh();scrollTo({top:0,behavior:'smooth'})}
+function goTo(to){const b=book(),i=b.chapters.findIndex(n=>n.id===to);if(i<0)return;S.ch=i;const v=S.visited[b.id]||(S.visited[b.id]=[]);if(!v.includes(to)){v.push(to);addXP(3)}save();renderCh();scrollTo({top:0,behavior:'smooth'})}
 function restartPath(){S.ch=0;save();renderCh();scrollTo({top:0,behavior:'smooth'})}
 $('choices').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.to)goTo(t.dataset.to);if(t.dataset.restart)restartPath();if(t.dataset.lib)showView('vLib')};
 
@@ -2040,7 +2041,7 @@ $('qzBack').onclick=()=>showView('vRead');
 
 /* XP e medalhas */
 const level=()=>Math.floor((S.xp||0)/100)+1;
-function addXP(n){if(!n)return;S.xp=(S.xp||0)+n;const lv=level();if(lv>(S.lv||1)){S.lv=lv;setTimeout(()=>toast(`Você subiu para o nível ${lv}!`),1400)}drawGoal()}
+function addXP(n){if(!n)return;S.xp=(S.xp||0)+n;const lv=level();if(lv>(S.lv||1)){S.lv=lv;setTimeout(()=>toast(`Você subiu para o nível ${lv}!`),1400)}drawGoal();checkMedals()}
 const bookDone=b=>b.path?(S.ends[b.id]||[]).length>0:(S.done[b.id]||[]).length===b.chapters.length;
 const MEDALS=[
 ['ch1','Primeiro capítulo','Termine um capítulo',()=>Object.values(S.done).some(d=>d.length)],
@@ -2122,11 +2123,14 @@ $('sheet').onclick=e=>{
 
 /* popup da palavra */
 let cur=null,curEl=null;
+/* sentidos que dependem do contexto da frase */
+const SENSE={left:[[/\b(your|my|his|her|the) left\b/i,'esquerda (on your left = à sua esquerda)']],right:[[/\b(your|my|his|her|the) right\b/i,'direita (on your right = à sua direita)']],fell:[[/\bfell asleep\b/i,'adormeceu (fell asleep = pegou no sono)']]};
 function openPop(el){
   cur=el.dataset.w;curEl=el;const d=DICT[cur];
   $('pWord').textContent=cur;
   $('pIpa').textContent=d?'/'+d[0]+'/':'';
-  $('pPt').innerHTML=d?esc(d[1]):`<a href="https://translate.google.com/?sl=en&tl=pt&text=${encodeURIComponent(cur)}">Traduzir no Google</a>`;
+  const ctx=(el.closest('.cke')||el).textContent,sn=(SENSE[cur]||[]).find(x=>x[0].test(ctx));
+  $('pPt').innerHTML=d?esc(sn?sn[1]:d[1]):`<a href="https://translate.google.com/?sl=en&tl=pt&text=${encodeURIComponent(cur)}" target="_blank" rel="noopener">Traduzir no Google</a>`;
   document.querySelectorAll('.w.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');
   const p=$('pop');p.hidden=false;
   const r=el.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight;
@@ -2141,11 +2145,11 @@ document.addEventListener('click',e=>{if(!e.target.closest('#pop')&&!e.target.cl
 addEventListener('scroll',()=>{if(!$('pop').hidden)closePop()},{passive:true});
 $('pSay').onclick=()=>cur&&say(cur);
 function mark(w,s){
-  if(s==='learn')S.words[w]={s:'learn',box:1,due:today()};else S.words[w]={s:'known'};
+  if(s==='learn'){const o=S.words[w];if(!(o&&o.s==='learn'))S.words[w]={s:'learn',box:1,due:today()}}else S.words[w]={s:'known'};
   save();paint();checkMedals();
 }
 $('pKnow').onclick=()=>{if(!cur)return;mark(cur,'known');closePop()};
-$('pLearn').onclick=()=>{if(!cur)return;const w=cur;mark(w,'learn');closePop();toast(`"${w}" foi para a revisão`)};
+$('pLearn').onclick=()=>{if(!cur)return;const w=cur,was=!!S.words[w]&&S.words[w].s==='learn';mark(w,'learn');closePop();toast(was?`"${w}" já está na revisão`:`"${w}" foi para a revisão`)};
 
 /* revisão */
 let revQ=[],revShow=false;
@@ -2197,7 +2201,7 @@ $('vWords').onclick=e=>{
 let resetArm=0;
 $('bReset').onclick=()=>{
   if(Date.now()-resetArm>4000){resetArm=Date.now();$('bReset').textContent='Toque de novo para confirmar';setTimeout(()=>$('bReset').textContent='Apagar todo o progresso',4000);return}
-  S=FRESH();save();renderLib();revQ=[];renderCh();renderWords();drawGoal();$('bReset').textContent='Apagar todo o progresso';toast('Progresso apagado');
+  S=FRESH();save();hit=false;renderLib();revQ=[];renderCh();renderWords();drawGoal();paintEmo();$('bReset').textContent='Apagar todo o progresso';toast('Progresso apagado');
 };
 
 /* abas */
@@ -2270,6 +2274,7 @@ let lastAct=Date.now(),tick=0;
 ['pointerdown','scroll','keydown'].forEach(ev=>addEventListener(ev,()=>lastAct=Date.now(),{passive:true}));
 setInterval(()=>{
   if(document.visibilityState!=='visible')return;
+  if($('vRead').hidden&&$('vQuiz').hidden&&$('vRev').hidden)return;
   if(Date.now()-lastAct>120000&&!playing)return;
   const k=today();S.days[k]=(S.days[k]||0)+1;if(S.days[k]%60===0)addXP(1);if(S.days[k]===600)checkMedals();
   if(++tick%10===0)save();drawGoal();
