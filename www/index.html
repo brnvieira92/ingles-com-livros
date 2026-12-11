@@ -3169,7 +3169,8 @@ if(APP)APP.addListener('backButton',()=>{
 /* treino de pronúncia */
 const SR=plug('SpeechRecognition');
 function SRN(){return SR}
-function WSR(){return NATIVE?null:(window.SpeechRecognition||window.webkitSpeechRecognition||null)}
+/* dentro de um frame (prévia web) o microfone costuma ser bloqueado: o cartão de falar fica só no app */
+function WSR(){let top=true;try{top=window.self===window.top}catch(e){top=false}return NATIVE||!top?null:(window.SpeechRecognition||window.webkitSpeechRecognition||null)}
 /* ouve uma vez: lista de frases reconhecidas, [] se não ouviu nada, null se não há microfone */
 async function hearOnce(){
   try{synth&&synth.cancel()}catch(e){}
