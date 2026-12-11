@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inglês com Livros</title>
-<meta name="claude:search" content="Aplicativo para aprender inglês lendo histórias originais e clássicos em domínio público simplificados, numa biblioteca com capas, filtros por gênero (terror, mistério, aventura, fantasia, ficção científica, fábulas, romance, humor) e por nível (A1, A2, B1). Toque em qualquer palavra para ver pronúncia, transcrição fonética e tradução, ative a tradução intercalada com o português em vermelho acima de cada trecho em inglês, marque como Sei ou Aprender, ouça o texto em voz alta, com um player fixo de pausar, avançar e voltar frase, com a voz que escolher e com interpretação emocional por frase (sussurro, medo, grito, suspense), resolva exercícios no fim de cada capítulo (vocabulário, lacunas, tradução, montar frases), leia dicas de gramática, jogue uma história interativa com escolhas, ganhe XP, níveis e medalhas, e revise as palavras em flashcards com repetição espaçada. Visual de livro antigo com ilustração de uma casa assombrada à beira de um lago, meta diária de 10 minutos e sequência de dias. Parecido com leitores bilíngues e apps de vocabulário.">
+<meta name="claude:search" content="Aplicativo para aprender inglês lendo histórias originais e clássicos em domínio público simplificados, numa biblioteca com capas, filtros por gênero (terror, mistério, aventura, fantasia, ficção científica, fábulas, romance, humor) e por nível (A1, A2, B1, B2, C1), teste de nível com sugestão de livros. Toque em qualquer palavra para ver pronúncia, transcrição fonética e tradução, ative a tradução intercalada com o português em vermelho acima de cada trecho em inglês, marque como Sei ou Aprender, ouça o texto em voz alta, com um player fixo de pausar, avançar e voltar frase, com a voz que escolher e com interpretação emocional por frase (sussurro, medo, grito, suspense), resolva exercícios no fim de cada capítulo (vocabulário, lacunas, tradução, montar frases), leia dicas de gramática, jogue uma história interativa com escolhas, ganhe XP, níveis e medalhas, e revise as palavras em flashcards com repetição espaçada, com a frase original traduzida e cartões invertidos, de ouvir e escrever e de falar a palavra. Visual de livro antigo com ilustração de uma casa assombrada à beira de um lago, meta diária de 10 minutos e sequência de dias. Parecido com leitores bilíngues e apps de vocabulário.">
 <style>/* fontes embutidas no app: o visual funciona sem internet */
 @font-face{font-family:'Crimson Pro';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/crimson-pro-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Crimson Pro';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/crimson-pro-latin-700-normal.woff2) format('woff2')}
@@ -109,9 +109,10 @@ h1{font:400 clamp(28px,6vw,40px)/1.05 'IM Fell English',Georgia,serif;margin:22p
   <h1>Biblioteca</h1>
   <p class="sub">Histórias originais e clássicos em domínio público, escritos para quem está aprendendo. Escolha pelo gênero ou pelo nível.</p>
   <div id="cont"></div>
+  <div id="place"></div>
   <div class="filt" id="fGenre" role="group" aria-label="Gênero"></div>
   <div class="filt" id="fLevel" role="group" aria-label="Nível"></div>
-  <p class="lvlnote">A1 iniciante · A2 básico · B1 intermediário</p>
+  <p class="lvlnote">A1 iniciante · A2 básico · B1 intermediário · B2 avançado · C1 fluente</p>
   <div class="grid" id="grid"></div>
   <p class="note">As histórias marcadas como Original foram escritas para o app. As demais são adaptações simplificadas de obras em domínio público.</p>
 </div></main>
@@ -266,11 +267,41 @@ h1{font:400 clamp(28px,6vw,40px)/1.05 'IM Fell English',Georgia,serif;margin:22p
   <div id="qz"></div>
 </div></main>
 
+<style>
+.ctype{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--rust)}
+.cwr{display:flex;align-items:center;gap:10px;justify-content:center}
+.card .say.lg{width:76px;height:76px}.card .say.lg .ico{width:32px;height:32px}
+.ctxpt{font-size:15px;color:var(--mute);max-width:46ch;line-height:1.45}
+.clab{color:var(--mute);font-size:15px;margin:4px 0 0}
+.revin{width:100%;max-width:340px;min-height:52px;font:400 24px 'Crimson Pro',Georgia,serif;text-align:center;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.revin:focus{outline:3px solid var(--rust);outline-offset:1px}
+.card .fb{width:100%}
+.card .skip{margin:0}
+.cb .sm2{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);font-size:14px}
+#revModes{margin-top:-6px}
+</style>
+<style>
+.place{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--page);border:1px solid var(--line);border-left:4px solid var(--rust);border-radius:14px;padding:14px 16px;margin:-6px 0 20px}
+.place>div{flex:1 1 220px}.place b{display:block;font:400 21px/1.2 'IM Fell English',Georgia,serif}.place span{font-size:14px;color:var(--mute)}
+.placeh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 10px}.placeh b{font:400 21px/1.2 'IM Fell English',Georgia,serif}
+.recrow{display:grid;grid-auto-flow:column;grid-auto-columns:128px;gap:14px;overflow-x:auto;padding:2px 16px 14px;margin:0 -16px 10px;scrollbar-width:none}
+.recrow::-webkit-scrollbar{display:none}.recrow .bk b{font-size:16px}
+#vTest .res b{font-size:64px}
+</style>
+<main id="vTest" class="view" hidden><div class="wrap">
+  <button class="back" id="tsBack"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Biblioteca</button>
+  <h1>Teste de nível</h1>
+  <p class="sub">As perguntas ficam mais difíceis a cada etapa. Se não souber, toque em "Não sei": o resultado fica mais preciso do que chutando.</p>
+  <div class="qbar"><i id="tsBar"></i></div>
+  <div class="qstep" id="tsStep"></div>
+  <div id="ts"></div>
+</div></main>
 <main id="vRev" class="view" hidden><div class="wrap">
   <h1>Revisar</h1>
   <p class="sub" id="revInfo"></p>
+  <div class="filt" id="revModes" role="group" aria-label="Tipo de cartão"></div>
   <div id="card" class="card"></div>
-  <p class="hint" style="margin-top:14px">Cada acerto empurra a palavra para mais longe: amanhã, 3 dias, 7 dias, 14 dias. No quinto acerto seguido ela vira "Sei".</p>
+  <p class="hint" style="margin-top:14px">Cada cartão mostra a frase do livro em que a palavra apareceu e a tradução dela. Em "Misturar", os cartões alternam entre clássico, invertido (do português para o inglês), ouvir e escrever e falar a palavra. Cada acerto empurra a palavra para mais longe: amanhã, 3 dias, 7 dias, 14 dias. No quinto acerto seguido ela vira "Sei".</p>
 </div></main>
 
 <style>
@@ -1040,6 +1071,10 @@ choices:[['Chase the monkey','Correr atrás do macaco','monkey'],['Climb a tall 
 ['Now you know where the temple is.','Agora você sabe onde fica o templo.','s'],
 ['Tomorrow, the adventure continues.','Amanhã, a aventura continua.','w']]}]});
 const BOOKS=[...ORIG,{id:'usher',title:'The Fall of the House of Usher',pt:'A Queda da Casa de Usher',author:'Edgar Allan Poe',year:1839,genre:'terror',level:'A2',c:['#1c1a2b','#4a4560'],motif:'house',chapters:CH},...MORE];
+/* livros novos (dez/2026): A1, A2, B1, B2 e C1 */
+const NEWB=[{"id":"hen","title":"The Little Red Hen","pt":"A Galinha Ruiva","author":"Conto popular inglês","genre":"fabulas","level":"A1","c":["#5a2a10","#d4662f"],"motif":"hen","chapters":[{"t":"Who Will Help Me?","keys":"hen farm friends found seeds help plant myself warm rain grew wheat","ck":[["A little red hen lived on a farm.","Uma galinha ruiva vivia numa fazenda."],["She had three friends:","Ela tinha três amigos:"],["a cat, a dog and a duck.","um gato, um cachorro e um pato."],["One day, the hen found some seeds.","Um dia, a galinha encontrou algumas sementes."],["\"Who will help me plant these seeds?\" she asked.","\"Quem vai me ajudar a plantar estas sementes?\", ela perguntou."],["\"Not I,\" said the cat.","\"Eu não\", disse o gato."],["\"Not I,\" said the dog.","\"Eu não\", disse o cachorro."],["\"Not I,\" said the duck.","\"Eu não\", disse o pato."],["\"Then I will do it myself,\" said the hen.","\"Então eu mesma vou fazer\", disse a galinha."],["And she did.","E ela fez."],["The sun was warm, the rain came,","O sol estava quente, a chuva veio,"],["and the seeds grew into tall wheat.","e as sementes cresceram e viraram um trigo alto."]]},{"t":"The Bread","keys":"cut herself mill miller flour bread kitchen smelled eat work chicks","ck":[["\"Who will help me cut the wheat?\" asked the hen.","\"Quem vai me ajudar a cortar o trigo?\", perguntou a galinha."],["\"Not I,\" said the cat, the dog and the duck.","\"Eu não\", disseram o gato, o cachorro e o pato."],["So she cut it herself.","Então ela mesma cortou."],["She took the wheat to the mill,","Ela levou o trigo ao moinho,"],["and the miller made flour.","e o moleiro fez farinha."],["Then she made bread","Depois ela fez pão"],["in her little kitchen.","na sua pequena cozinha."],["The bread smelled very good.","O pão tinha um cheiro muito bom."],["\"Who will help me eat the bread?\" asked the hen.","\"Quem vai me ajudar a comer o pão?\", perguntou a galinha."],["\"I will!\" said the cat.","\"Eu!\", disse o gato."],["\"I will!\" said the dog.","\"Eu!\", disse o cachorro."],["\"I will!\" said the duck.","\"Eu!\", disse o pato."],["\"No,\" said the hen.","\"Não\", disse a galinha."],["\"You did not help me work,","\"Vocês não me ajudaram a trabalhar,"],["so you will not help me eat.\"","então não vão me ajudar a comer.\""],["And she ate it all with her chicks.","E ela comeu tudo com os seus pintinhos."]]}]},{"id":"robot","orig":true,"title":"My Robot, Bip","pt":"Meu Robô, Bip","genre":"ficcao","level":"A1","c":["#14304a","#4d9fd6"],"motif":"robot","chapters":[{"t":"A Box at the Door","keys":"saturday morning opens box inside robot eyes arms pushes button clean cook play welcome","ck":[["It is Saturday morning.","É sábado de manhã."],["Lucy opens the door","Lucy abre a porta"],["and sees a big box.","e vê uma caixa grande."],["Inside the box is a small robot.","Dentro da caixa há um pequeno robô."],["It has blue eyes and short arms.","Ele tem olhos azuis e braços curtos."],["Lucy pushes a button.","Lucy aperta um botão."],["The robot opens its eyes.","O robô abre os olhos."],["\"Hello. My name is Bip,\" it says.","\"Olá. Meu nome é Bip\", ele diz."],["\"I can clean, cook and play.\"","\"Eu sei limpar, cozinhar e brincar.\""],["Lucy smiles.","Lucy sorri."],["\"Welcome to our home, Bip!\"","\"Bem-vindo à nossa casa, Bip!\""]]},{"t":"Bip in the Kitchen","mood":"nnngnnnn","keys":"breakfast puts eggs milk sugar salt coffee drinks terrible sorry learning laughs recipes","ck":[["Bip wants to make breakfast.","Bip quer fazer o café da manhã."],["He puts eggs in the milk","Ele coloca ovos no leite"],["and sugar on the bread.","e açúcar no pão."],["Then he puts salt in the coffee.","Depois ele põe sal no café."],["Lucy's mother drinks the coffee.","A mãe de Lucy bebe o café."],["\"Oh no! This is terrible!\" she says.","\"Ah, não! Isto está horrível!\", ela diz."],["Bip's eyes turn red.","Os olhos de Bip ficam vermelhos."],["\"I am sorry,\" he says.","\"Desculpe\", ele diz."],["\"I am learning.\"","\"Estou aprendendo.\""],["Lucy laughs and gives him a book:","Lucy ri e lhe dá um livro:"],["\"Easy Recipes for Robots.\"","\"Receitas Fáceis para Robôs.\""]]},{"t":"A Real Friend","mood":"sssmnnnnnnnn","keys":"night storm lights scared dark sees bright lamps next bed story best pink happy","ck":[["At night, there is a big storm.","À noite, há uma grande tempestade."],["The lights go out.","As luzes se apagam."],["Lucy is scared of the dark.","Lucy tem medo do escuro."],["Then she sees two blue lights.","Então ela vê duas luzes azuis."],["It is Bip!","É o Bip!"],["His eyes are bright like lamps.","Os olhos dele brilham como lâmpadas."],["He sits next to her bed","Ele se senta ao lado da cama dela"],["and tells her a story.","e conta uma história para ela."],["Lucy is not scared now.","Lucy não está com medo agora."],["\"Bip,\" she says,","\"Bip\", ela diz,"],["\"you are my best friend.\"","\"você é o meu melhor amigo.\""],["Bip's eyes turn pink.","Os olhos de Bip ficam cor-de-rosa."],["Robots can be happy too.","Robôs também podem ser felizes."]]}]},{"id":"dog","orig":true,"title":"Where Is Max?","pt":"Cadê o Max?","genre":"misterio","level":"A1","c":["#3b2a1a","#c08a4a"],"motif":"dog","chapters":[{"t":"Max Is Gone","mood":"nnnnsnnnttn","keys":"brown dog every sleeps garden under tree today looks beds behind sofa sad","ck":[["Sam has a brown dog.","Sam tem um cachorro marrom."],["His name is Max.","O nome dele é Max."],["Every morning, Max sleeps","Toda manhã, Max dorme"],["in the garden under a tree.","no jardim, embaixo de uma árvore."],["But today, Max is not there.","Mas hoje o Max não está lá."],["Sam looks in the house.","Sam procura dentro de casa."],["He looks under the beds","Ele olha embaixo das camas"],["and behind the sofa.","e atrás do sofá."],["No Max.","Nada do Max."],["Sam is very sad.","Sam está muito triste."],["\"Where is my dog?\" he asks.","\"Onde está o meu cachorro?\", ele pergunta."]]},{"t":"Three Clues","keys":"outside clues first finds ball near gate wet footprints street park bench ran bakery","ck":[["Sam goes outside and looks for clues.","Sam sai e procura pistas."],["First, he finds a red ball","Primeiro, ele encontra uma bola vermelha"],["near the gate.","perto do portão."],["Then he sees wet footprints on the street.","Depois ele vê pegadas molhadas na rua."],["The footprints go to the park.","As pegadas vão até o parque."],["In the park, an old woman sits on a bench.","No parque, uma senhora está sentada num banco."],["\"Did you see a brown dog?\" Sam asks.","\"A senhora viu um cachorro marrom?\", Sam pergunta."],["\"Yes,\" she says.","\"Sim\", ela diz."],["\"He ran to the bakery!\"","\"Ele correu para a padaria!\""]]},{"t":"The Bakery","mood":"nnsnnnnnnnn","keys":"runs baker laughing counter piece cake mouth loves sunday surprised pays together mystery solved","ck":[["Sam runs to the bakery.","Sam corre até a padaria."],["The baker is laughing.","O padeiro está rindo."],["Behind the counter, there is Max!","Atrás do balcão, lá está o Max!"],["He has a big piece of cake in his mouth.","Ele tem um pedaço grande de bolo na boca."],["\"Your dog loves my cakes,\" says the baker.","\"Seu cachorro adora os meus bolos\", diz o padeiro."],["\"He comes here every Sunday.\"","\"Ele vem aqui todo domingo.\""],["Sam is surprised.","Sam fica surpreso."],["Today is Sunday!","Hoje é domingo!"],["Sam pays for the cake","Sam paga o bolo"],["and they walk home together.","e eles voltam juntos para casa."],["Mystery solved.","Mistério resolvido."]]}]},{"id":"magi","title":"The Gift of the Magi","pt":"O Presente dos Magos","author":"O. Henry","year":1905,"genre":"romance","level":"A2","c":["#3b1a2a","#b8566e"],"motif":"gift","chapters":[{"t":"One Dollar and Eighty-Seven Cents","mood":"tnnttnnnnnnnn","keys":"dollar cents money christmas sofa cried husband cheap apartment poor treasures watch hair knees","ck":[["One dollar and eighty-seven cents.","Um dólar e oitenta e sete centavos."],["That was all the money Della had,","Era todo o dinheiro que Della tinha,"],["and the next day was Christmas.","e o dia seguinte era Natal."],["She sat on the old sofa and cried.","Ela se sentou no velho sofá e chorou."],["Della and her husband, Jim,","Della e o marido, Jim,"],["lived in a small, cheap apartment.","moravam num apartamento pequeno e barato."],["They were poor,","Eles eram pobres,"],["but they had two treasures.","mas tinham dois tesouros."],["One was Jim's gold watch,","Um era o relógio de ouro de Jim,"],["which was his father's and his grandfather's.","que tinha sido do pai e do avô dele."],["The other was Della's hair.","O outro era o cabelo de Della."],["It was long and brown","Era longo e castanho"],["and fell to her knees like water.","e caía até os joelhos como água."]]},{"t":"The Hair","keys":"mirror coat street shop sign kinds buy twenty hours present chain simple perfect short waited","ck":[["Della looked in the mirror for a long time.","Della se olhou no espelho por muito tempo."],["Then she put on her old coat and hat","Depois vestiu o casaco e o chapéu velhos"],["and went out into the street.","e saiu para a rua."],["She stopped at a shop with a sign:","Ela parou numa loja com uma placa:"],["\"Madame Sofronie. Hair of all kinds.\"","\"Madame Sofronie. Cabelos de todos os tipos.\""],["\"Will you buy my hair?\" Della asked.","\"A senhora compra o meu cabelo?\", perguntou Della."],["\"Twenty dollars,\" said the woman.","\"Vinte dólares\", disse a mulher."],["For two hours, Della looked in every shop","Por duas horas, Della procurou em todas as lojas"],["for a present for Jim.","um presente para Jim."],["At last she found it:","Por fim, ela encontrou:"],["a simple gold chain for his watch.","uma corrente de ouro simples para o relógio dele."],["It was perfect.","Era perfeita."],["She went home with her short hair","Ela voltou para casa com o cabelo curto"],["and waited for her husband.","e esperou o marido."]]},{"t":"The Gifts","mood":"nsnnnnnnnnnnnnn","keys":"expression sold angry package table combs beautiful years smiled loved each other anything gifts wisest","ck":[["Jim came in and stopped at the door.","Jim entrou e parou na porta."],["He looked at Della's hair","Ele olhou para o cabelo de Della"],["with a strange expression.","com uma expressão estranha."],["\"I sold it to buy you a present,\" she said.","\"Eu vendi para comprar um presente para você\", ela disse."],["\"Please don't be angry.\"","\"Por favor, não fique bravo.\""],["Jim took a small package from his coat","Jim tirou um pequeno pacote do casaco"],["and put it on the table.","e o colocou na mesa."],["Inside were beautiful combs for her long hair,","Dentro havia pentes lindos para o cabelo longo dela,"],["the combs she wanted for years.","os pentes que ela queria havia anos."],["Della gave him the chain.","Della deu a corrente para ele."],["Jim smiled and sat down.","Jim sorriu e se sentou."],["\"Della,\" he said,","\"Della\", ele disse,"],["\"I sold my watch to buy your combs.\"","\"eu vendi o meu relógio para comprar os seus pentes.\""],["They had no watch and no hair,","Eles não tinham relógio nem cabelo,"],["but they had something better:","mas tinham algo melhor:"],["they loved each other more than anything.","eles se amavam mais do que tudo."],["Of all who give gifts,","De todos os que dão presentes,"],["these two were the wisest.","esses dois foram os mais sábios."]]}]},{"id":"paw","title":"The Monkey's Paw","pt":"A Pata do Macaco","author":"W. W. Jacobs","year":1902,"genre":"terror","level":"B1","c":["#241a12","#8a6a3e"],"motif":"paw","chapters":[{"t":"Three Wishes","mood":"nnnssssnsmmnnw","keys":"wet family fire returned india pocket monkey's paw spell wishes quietly threw pulled careful sensible","ck":[["On a cold, wet night,","Numa noite fria e chuvosa,"],["the White family sat by the fire.","a família White estava sentada perto da lareira."],["Their friend, Sergeant-Major Morris,","O amigo deles, o sargento-mor Morris,"],["had just returned from India.","tinha acabado de voltar da Índia."],["He took something small and dry from his pocket.","Ele tirou do bolso uma coisa pequena e seca."],["\"This is a monkey's paw,\" he said.","\"Isto é uma pata de macaco\", disse ele."],["\"An old man put a spell on it.","\"Um velho lançou um feitiço sobre ela."],["Three men can each have three wishes.\"","Três homens podem ter três desejos cada um.\""],["\"Did you have your three wishes?\" asked Mr. White.","\"O senhor teve os seus três desejos?\", perguntou o Sr. White."],["\"I did,\" Morris said quietly,","\"Tive\", disse Morris baixinho,"],["and his face went white.","e o rosto dele ficou branco."],["Then he threw the paw into the fire.","Então ele jogou a pata no fogo."],["Mr. White quickly pulled it out.","O Sr. White a tirou de lá depressa."],["\"Be careful,\" said Morris.","\"Cuidado\", disse Morris."],["\"If you must wish, wish for something sensible.\"","\"Se precisar desejar, deseje algo sensato.\""]]},{"t":"Two Hundred Pounds","mood":"nnnnnggnnnsnttnt","keys":"left laughed pounds son held dropped moved twisted snake factory afternoon clothes knocked caught machines company loss","ck":[["After Morris left, the family laughed.","Depois que Morris foi embora, a família riu."],["\"Wish for two hundred pounds, father,\"","\"Deseje duzentas libras, pai\","],["said their son, Herbert.","disse o filho deles, Herbert."],["\"We need it for the house.\"","\"Precisamos disso para a casa.\""],["Mr. White held up the paw.","O Sr. White ergueu a pata."],["\"I wish for two hundred pounds.\"","\"Eu desejo duzentas libras.\""],["He cried out and dropped it.","Ele deu um grito e a deixou cair."],["\"It moved!\" he said.","\"Ela se mexeu!\", disse ele."],["\"It twisted in my hand like a snake.\"","\"Ela se torceu na minha mão como uma cobra.\""],["But no money came that night.","Mas nenhum dinheiro apareceu naquela noite."],["The next day, Herbert went to work at the factory.","No dia seguinte, Herbert foi trabalhar na fábrica."],["In the afternoon, a man in dark clothes","À tarde, um homem de roupas escuras"],["knocked at the door.","bateu à porta."],["\"I am sorry,\" he said.","\"Sinto muito\", disse ele."],["\"Your son was caught in the machines.","\"Seu filho ficou preso nas máquinas."],["He is dead.\"","Ele morreu.\""],["The company gave them money for their loss:","A empresa lhes deu dinheiro pela perda:"],["two hundred pounds.","duzentas libras."]]},{"t":"The Knock","mood":"sgnwssmggmmssn","keys":"week woke wish alive waited quiet knock louder stairs remembered broken knocking floor last empty","ck":[["A week later, Mrs. White woke up in the night.","Uma semana depois, a Sra. White acordou no meio da noite."],["\"The paw!\" she cried.","\"A pata!\", ela gritou."],["\"We have two more wishes.","\"Ainda temos mais dois desejos."],["Wish our boy alive again!\"","Deseje o nosso menino vivo de novo!\""],["Mr. White was afraid,","O Sr. White estava com medo,"],["but he took the paw and made the wish.","mas pegou a pata e fez o desejo."],["They waited in the dark.","Eles esperaram no escuro."],["Then there was a quiet knock at the door.","Então ouviram uma batida baixinha na porta."],["Then another, louder.","Depois outra, mais forte."],["\"It's Herbert!\" cried his wife,","\"É o Herbert!\", gritou a esposa,"],["and she ran down the stairs.","e desceu a escada correndo."],["Mr. White remembered his son's broken body.","O Sr. White se lembrou do corpo destroçado do filho."],["The knocking became terrible.","As batidas ficaram terríveis."],["He found the paw on the floor","Ele encontrou a pata no chão"],["and made his last wish.","e fez o último desejo."],["The knocking stopped.","As batidas pararam."],["His wife opened the door,","A esposa abriu a porta,"],["but the street was empty.","mas a rua estava vazia."]]}]},{"id":"canterville","title":"The Canterville Ghost","pt":"O Fantasma de Canterville","author":"Oscar Wilde","year":1887,"genre":"humor","level":"B2","c":["#1f2a3a","#7f8fb0"],"motif":"ghost","chapters":[{"t":"An American Family","keys":"wealthy diplomat ancient mansion warned haunted admitted several furniture price museums noticed stain housekeeper trembling murdered nonsense remover disappeared","ck":[["When Hiram Otis, a wealthy American diplomat,","Quando Hiram Otis, um rico diplomata americano,"],["bought Canterville Chase, an ancient English mansion,","comprou Canterville Chase, uma antiga mansão inglesa,"],["everyone warned him that the house was haunted.","todos o avisaram de que a casa era assombrada."],["Even Lord Canterville himself admitted","Até o próprio Lorde Canterville admitiu"],["that the ghost had been seen by several members of his family.","que o fantasma tinha sido visto por vários membros da família dele."],["\"I will take the furniture and the ghost at the same price,\"","\"Fico com a mobília e com o fantasma pelo mesmo preço\","],["replied Mr. Otis with a smile.","respondeu o Sr. Otis com um sorriso."],["\"We have everything in America,","\"Na América temos de tudo,"],["and if there were such a thing as a ghost in Europe,","e se existisse uma coisa como um fantasma na Europa,"],["we would have it in one of our museums.\"","nós o teríamos num dos nossos museus.\""],["On their first evening, the family noticed a dark red stain","Na primeira noite, a família notou uma mancha vermelho-escura"],["on the floor of the library.","no chão da biblioteca."],["The old housekeeper explained, in a trembling voice,","A velha governanta explicou, com a voz trêmula,"],["that it was the blood of Lady Eleanore,","que era o sangue de Lady Eleanore,"],["murdered on that very spot by her husband in 1575.","assassinada naquele mesmo lugar pelo marido em 1575."],["\"Nonsense,\" said Washington, the eldest son.","\"Bobagem\", disse Washington, o filho mais velho."],["He took out a bottle of stain remover,","Ele pegou um frasco de removedor de manchas,"],["and in a few moments the stain had disappeared.","e em poucos instantes a mancha tinha desaparecido."]]},{"t":"A Ghost Without Respect","mood":"nsnnsnnnnnnnnnn","keys":"exactly awakened curious corridor chains calmly slippers appearance burning coals wrists insist oil overcome indignation terrified insulted twins pillow escaped","ck":[["That night, at exactly one o'clock,","Naquela noite, exatamente à uma hora,"],["Mr. Otis was awakened by a curious noise in the corridor:","o Sr. Otis foi acordado por um barulho curioso no corredor:"],["the sound of metal chains, coming closer.","o som de correntes de metal, cada vez mais perto."],["He got up calmly, put on his slippers","Ele se levantou com calma, calçou os chinelos"],["and opened the door.","e abriu a porta."],["In front of him stood an old man of terrible appearance,","Diante dele estava um velho de aparência terrível,"],["with eyes like burning coals","com olhos que pareciam brasas acesas"],["and heavy chains hanging from his wrists.","e correntes pesadas penduradas nos pulsos."],["\"My dear sir,\" said Mr. Otis,","\"Meu caro senhor\", disse o Sr. Otis,"],["\"I really must insist that you oil those chains.\"","\"devo realmente insistir que o senhor lubrifique essas correntes.\""],["He placed a small bottle of oil on a table","Ele deixou um pequeno frasco de óleo numa mesa"],["and went back to bed.","e voltou para a cama."],["For a moment, the Canterville ghost stood perfectly still,","Por um momento, o fantasma de Canterville ficou completamente imóvel,"],["overcome with indignation.","tomado de indignação."],["For three hundred years he had terrified dukes,","Por trezentos anos ele tinha aterrorizado duques,"],["servants and even a bishop,","criados e até um bispo,"],["and never had he been so insulted.","e nunca tinha sido tão insultado."],["As he walked away, the twins threw a pillow at his head,","Enquanto ele se afastava, os gêmeos jogaram um travesseiro na cabeça dele,"],["and he escaped through the wall in a hurry.","e ele fugiu pela parede às pressas."]]},{"t":"Virginia","mood":"ttnnnnwwwwsnnnn","keys":"weeks miserable tricks frightened gentle sorry leaves whispered slept garden earth soft pray jewels peace stronger","ck":[["Weeks passed, and the ghost grew tired and miserable.","Semanas se passaram, e o fantasma ficou cansado e infeliz."],["The twins kept playing tricks on him,","Os gêmeos continuavam pregando peças nele,"],["and nobody in the family was ever frightened.","e ninguém na família jamais se assustava."],["Only Virginia, the gentle fifteen-year-old daughter,","Só Virginia, a gentil filha de quinze anos,"],["felt sorry for him.","sentia pena dele."],["One afternoon she found him sitting by a window,","Uma tarde, ela o encontrou sentado junto a uma janela,"],["looking at the falling leaves.","olhando as folhas caírem."],["\"I am so tired,\" he whispered.","\"Estou tão cansado\", ele sussurrou."],["\"I have not slept for three hundred years.","\"Não durmo há trezentos anos."],["In the Garden of Death, the grass is long and the earth is soft.","No Jardim da Morte, a grama é alta e a terra é macia."],["You can help me rest, if you pray for me.\"","Você pode me ajudar a descansar, se rezar por mim.\""],["Virginia was afraid, but she took his cold hand.","Virginia estava com medo, mas pegou a mão fria dele."],["The wall opened, and they disappeared together.","A parede se abriu, e os dois desapareceram juntos."],["Hours later, she returned, pale but calm,","Horas depois, ela voltou, pálida mas calma,"],["holding a box of beautiful old jewels.","segurando uma caixa de lindas joias antigas."],["\"He is at peace now,\" she said.","\"Agora ele está em paz\", disse ela."],["\"Love is stronger than death.\"","\"O amor é mais forte que a morte.\""]]}]},{"id":"signal","title":"The Signal-Man","pt":"O Sinaleiro","author":"Charles Dickens","year":1866,"genre":"terror","level":"B2","c":["#1a1d17","#5d6b4a"],"motif":"signal","chapters":[{"t":"The Lonely Post","mood":"gnnnnsnnnssnsnsw","keys":"steep cutting narrow railway tunnel bottom expected towards climbed rough beard eyebrows loneliest shutting strip danger doubtful","ck":[["\"Hello! Below there!\"","\"Olá! Você aí embaixo!\""],["I called these words from the top of a steep cutting,","Gritei essas palavras do alto de um corte íngreme,"],["where a narrow railway line ran into a dark tunnel.","onde uma estreita linha de trem entrava num túnel escuro."],["The man standing at the bottom did not look up at me,","O homem de pé lá embaixo não olhou para mim,"],["as I expected,","como eu esperava,"],["but turned and looked along the line towards the tunnel.","mas se virou e olhou ao longo da linha, na direção do túnel."],["There was something strange in the way he did it.","Havia algo estranho no jeito como ele fez isso."],["I climbed down a rough path cut into the rock","Desci por uma trilha acidentada cortada na rocha"],["and found him waiting for me,","e o encontrei esperando por mim,"],["a pale man with a dark beard and heavy eyebrows.","um homem pálido, de barba escura e sobrancelhas grossas."],["His post was the loneliest place I had ever seen.","O posto dele era o lugar mais solitário que eu já tinha visto."],["Wet stone walls rose on both sides,","Paredes de pedra molhada se erguiam dos dois lados,"],["shutting out everything except a strip of sky.","escondendo tudo, menos uma faixa de céu."],["Beside the tunnel burned a red danger light.","Ao lado do túnel brilhava uma luz vermelha de perigo."],["\"Why did you look at the tunnel when I called?\" I asked.","\"Por que o senhor olhou para o túnel quando eu chamei?\", perguntei."],["\"I was doubtful,\" he answered slowly,","\"Fiquei em dúvida\", ele respondeu devagar,"],["\"whether I had not seen you there before.\"","\"se eu não tinha visto o senhor ali antes.\""]]},{"t":"The Warning","mood":"nnswsssmnnnsstts","keys":"invited bell secret voice figure across waving violently vanished accident killed paused silent passing returned trembling warning","ck":[["The signal-man invited me into his small box,","O sinaleiro me convidou para entrar na sua pequena cabine,"],["where a fire was burning and a bell hung on the wall.","onde ardia um fogo e havia um sino pendurado na parede."],["When I returned the next night, he told me his secret.","Quando voltei na noite seguinte, ele me contou o seu segredo."],["\"One night, I was sitting here when I heard a voice","\"Uma noite, eu estava sentado aqui quando ouvi uma voz"],["cry the same words that you called to me.","gritar as mesmas palavras que o senhor gritou para mim."],["I looked up and saw a figure by the red light near the tunnel.","Olhei para cima e vi uma figura ao lado da luz vermelha, perto do túnel."],["Its left arm was across its face,","O braço esquerdo dela estava sobre o rosto,"],["and its right arm was waving violently.","e o braço direito acenava com violência."],["I ran towards it, but it vanished.","Corri na direção dela, mas ela sumiu."],["Six hours later, there was a terrible accident in the tunnel,","Seis horas depois, houve um acidente terrível no túnel,"],["and many people were killed.\"","e muita gente morreu.\""],["He paused and looked at the bell.","Ele fez uma pausa e olhou para o sino."],["\"A year after that, the figure came again, silent this time.","\"Um ano depois, a figura voltou, desta vez em silêncio."],["That same day, a young woman died on a passing train.\"","Naquele mesmo dia, uma jovem morreu num trem que passava.\""],["\"And now?\" I asked.","\"E agora?\", perguntei."],["\"Now it has returned,\" he said, trembling.","\"Agora ela voltou\", disse ele, tremendo."],["\"It rings my bell and shouts a warning,","\"Ela toca o meu sino e grita um aviso,"],["but I do not know what danger is coming.\"","mas eu não sei que perigo está vindo.\""]]},{"t":"The Figure by the Tunnel","mood":"snnnsssmmnngnmmnnnt","keys":"decided doctor edge setting mouth wildly horror seized workers happened driver covered gestures visions","ck":[["I could not sleep that night.","Não consegui dormir naquela noite."],["I decided to return early the next evening","Decidi voltar cedo na noite seguinte"],["and take him to a doctor.","e levá-lo a um médico."],["As I reached the edge of the cutting,","Quando cheguei à beira do corte,"],["the sun was setting, and I looked down.","o sol estava se pondo, e olhei para baixo."],["At the mouth of the tunnel stood a man,","Na boca do túnel estava um homem,"],["his left arm across his eyes,","com o braço esquerdo sobre os olhos"],["and his right arm waving wildly.","e o braço direito acenando freneticamente."],["A cold horror seized me,","Um horror gelado tomou conta de mim,"],["but then I saw that he was a real man,","mas então vi que era um homem de verdade,"],["and that a small group of workers stood near him.","e que um pequeno grupo de trabalhadores estava perto dele."],["The red light was not burning.","A luz vermelha estava apagada."],["\"What has happened?\" I shouted, running down the path.","\"O que aconteceu?\", gritei, descendo a trilha correndo."],["\"The signal-man was killed this morning, sir,\" said one of them.","\"O sinaleiro morreu hoje de manhã, senhor\", disse um deles."],["\"A train came out of the tunnel, and he did not move.","\"Um trem saiu do túnel, e ele não se mexeu."],["The driver of the train shouted a warning to him,","O maquinista gritou um aviso para ele,"],["and covered his face with one arm","e cobriu o rosto com um braço"],["and waved the other, just as I am doing now.\"","e acenou com o outro, exatamente como estou fazendo agora.\""],["I said nothing.","Eu não disse nada."],["Those were the very words and gestures","Aquelas eram exatamente as palavras e os gestos"],["that the poor man had seen in his visions.","que o pobre homem tinha visto nas suas visões."]]}]},{"id":"jekyll","title":"Strange Case of Dr Jekyll and Mr Hyde","pt":"O Médico e o Monstro","author":"Robert Louis Stevenson","year":1886,"genre":"misterio","level":"B2","c":["#1c1418","#6d3b52"],"motif":"flask","chapters":[{"t":"The Door","mood":"nnnnsmnnnnnnnnsnnn","keys":"serious respected lawyer cousin windowless reminds knock screamed hateful deformed although avoid scandal cheque signed respectable will leaving","ck":[["Mr. Utterson, a serious and respected lawyer,","O Sr. Utterson, um advogado sério e respeitado,"],["often walked through London with his cousin, Mr. Enfield.","costumava caminhar por Londres com o primo, o Sr. Enfield."],["One Sunday they passed a strange, windowless building","Num domingo, passaram por um prédio estranho, sem janelas,"],["with a dirty old door.","com uma porta velha e suja."],["\"That door reminds me of a terrible story,\" said Enfield.","\"Aquela porta me lembra uma história terrível\", disse Enfield."],["\"Late one winter night, I saw a man knock down a little girl","\"Tarde numa noite de inverno, vi um homem derrubar uma menina"],["and walk calmly over her body while she screamed.","e passar calmamente por cima do corpo dela enquanto ela gritava."],["There was something hateful about him,","Havia algo de odioso nele,"],["something deformed, although I cannot explain what.","algo deformado, embora eu não consiga explicar o quê."],["To avoid a scandal, he agreed to pay the family a hundred pounds.","Para evitar um escândalo, ele concordou em pagar cem libras à família."],["He went into that door and came back with a cheque","Ele entrou por aquela porta e voltou com um cheque"],["signed by one of the most respectable men in London.\"","assinado por um dos homens mais respeitáveis de Londres.\""],["\"What was the man's name?\" asked Utterson.","\"Qual era o nome do homem?\", perguntou Utterson."],["\"Hyde,\" said Enfield.","\"Hyde\", disse Enfield."],["The lawyer went pale,","O advogado ficou pálido,"],["because he knew the name.","porque conhecia o nome."],["His old friend, Dr. Henry Jekyll,","O seu velho amigo, o Dr. Henry Jekyll,"],["had written a will leaving everything to Edward Hyde.","tinha feito um testamento deixando tudo para Edward Hyde."]]},{"t":"The Murder","mood":"snnnmgnnnnnnnnsn","keys":"shocked brutal crime maid moonlight elderly gentleman directions suddenly temper stick recognised murderer searched trace immediately deathly swear troubled handwriting identical","ck":[["A year later, London was shocked by a brutal crime.","Um ano depois, Londres ficou chocada com um crime brutal."],["A maid, looking out of her window in the moonlight,","Uma criada, olhando pela janela ao luar,"],["saw an elderly gentleman stop a small man in the street","viu um senhor idoso parar um homem baixo na rua"],["to ask for directions.","para pedir informações."],["Suddenly the small man lost his temper","De repente, o homem baixo perdeu a paciência"],["and beat the old gentleman to death with a heavy stick.","e espancou o velho senhor até a morte com uma bengala pesada."],["The maid recognised the murderer:","A criada reconheceu o assassino:"],["it was Mr. Hyde.","era o Sr. Hyde."],["The police searched his rooms,","A polícia revistou os aposentos dele,"],["but Hyde had disappeared without a trace.","mas Hyde tinha desaparecido sem deixar rastro."],["Utterson went immediately to see Jekyll","Utterson foi imediatamente ver Jekyll"],["and found him sitting by the fire, looking deathly ill.","e o encontrou sentado junto ao fogo, com cara de doente terminal."],["\"I swear to God I will never see him again,\" said the doctor.","\"Juro por Deus que nunca mais vou vê-lo\", disse o médico."],["\"He is safe, and he will never be heard of again.\"","\"Ele está a salvo, e nunca mais se ouvirá falar dele.\""],["But the lawyer noticed something that troubled him deeply:","Mas o advogado notou algo que o perturbou profundamente:"],["Hyde's handwriting and Jekyll's were almost identical.","a letra de Hyde e a de Jekyll eram quase idênticas."]]},{"t":"The Last Night","mood":"sssmsmnsnnnnnnnnt","keys":"butler master locked laboratory axe lay dressed sign addressed confessed invented drug separated evil nature whenever slowly ending concluded","ck":[["Months later, Jekyll's butler, Poole, came to Utterson in terror.","Meses depois, Poole, o mordomo de Jekyll, procurou Utterson apavorado."],["\"Something is wrong with my master,\" he said.","\"Há algo errado com o meu patrão\", disse ele."],["\"He has locked himself in his laboratory for a week,","\"Ele está trancado no laboratório há uma semana,"],["and the voice behind the door is not his.\"","e a voz atrás da porta não é a dele.\""],["The two men broke down the door with an axe.","Os dois homens arrombaram a porta com um machado."],["On the floor lay the body of Edward Hyde,","No chão estava o corpo de Edward Hyde,"],["dressed in clothes far too large for him.","vestido com roupas grandes demais para ele."],["Of Henry Jekyll there was no sign.","De Henry Jekyll, nenhum sinal."],["On the desk, Utterson found a letter addressed to him.","Na mesa, Utterson encontrou uma carta endereçada a ele."],["In it, Jekyll confessed the truth:","Nela, Jekyll confessava a verdade:"],["he had invented a drug that separated the good","ele tinha inventado uma droga que separava o lado bom"],["and the evil sides of his nature.","e o lado mau da sua natureza."],["At first, he could return to himself whenever he wished,","No começo, ele conseguia voltar a ser ele mesmo quando quisesse,"],["but slowly Hyde grew stronger,","mas, aos poucos, Hyde ficou mais forte,"],["until the doctor began to change without the drug.","até que o médico começou a se transformar sem a droga."],["\"I am ending the life of that unhappy Henry Jekyll,\"","\"Estou encerrando a vida daquele infeliz Henry Jekyll\","],["the letter concluded.","concluía a carta."]]}]},{"id":"wallpaper","title":"The Yellow Wallpaper","pt":"O Papel de Parede Amarelo","author":"Charlotte Perkins Gilman","year":1892,"genre":"terror","level":"C1","c":["#3a3214","#c9b13a"],"motif":"wallpaper","chapters":[{"t":"The Nursery","mood":"nnnnnnnnnnnnnnn","keys":"seldom ordinary secure ancestral colonial hereditary estate fate physician temporary nervous depression slight hysterical forbidden congenial excitement nursery barred smouldering pattern","ck":[["It is very seldom that ordinary people like John and myself","É muito raro que pessoas comuns como John e eu"],["secure an ancestral hall for the summer.","consigam uma mansão ancestral para o verão."],["A colonial mansion, a hereditary estate,","Uma mansão colonial, uma propriedade hereditária,"],["I would say a haunted house,","eu diria uma casa assombrada,"],["but that would be asking too much of fate!","mas isso seria pedir demais ao destino!"],["John is a physician, and perhaps that is one reason I do not get well faster.","John é médico, e talvez esse seja um dos motivos de eu não melhorar mais depressa."],["He does not believe I am sick,","Ele não acredita que eu esteja doente,"],["only that I suffer from a temporary nervous depression,","só que sofro de uma depressão nervosa passageira,"],["a slight hysterical tendency.","uma leve tendência histérica."],["So I am absolutely forbidden to work until I am well again.","Então estou absolutamente proibida de trabalhar até ficar boa."],["Personally, I believe that congenial work,","Pessoalmente, acredito que um trabalho agradável,"],["with excitement and change, would do me good.","com estímulo e mudança, me faria bem."],["He has put me in the large room at the top of the house,","Ele me pôs no quarto grande no alto da casa,"],["which was once a nursery, with barred windows.","que já foi um quarto de crianças, com grades nas janelas."],["I have never seen a worse paper in my life.","Nunca vi um papel de parede pior na minha vida."],["It is a smouldering, unclean yellow,","É um amarelo sujo, ardendo em brasa,"],["with a pattern that commits every artistic sin.","com uma estampa que comete todos os pecados artísticos."]]},{"t":"The Pattern","mood":"wwssssnnwwsmssnn","keys":"immovable nailed vicious influence recurrent lolls neck bulbous stare upside fond spite plainly subdued bars shakes wonder creeping fancy improving","ck":[["I lie here on this great immovable bed","Fico deitada aqui nesta enorme cama imóvel"],["(it is nailed down, I believe)","(ela está pregada no chão, acho eu)"],["and follow that pattern for hours.","e sigo aquela estampa por horas."],["The paper looks at me as if it knew what a vicious influence it had!","O papel me olha como se soubesse a influência perversa que tem!"],["There is a recurrent spot where the pattern lolls like a broken neck","Há um ponto que se repete onde a estampa pende como um pescoço quebrado"],["and two bulbous eyes stare at you upside down.","e dois olhos saltados encaram você de cabeça para baixo."],["I am getting really fond of the room in spite of the wallpaper.","Estou realmente me afeiçoando ao quarto, apesar do papel de parede."],["Perhaps because of the wallpaper.","Talvez por causa do papel de parede."],["In the moonlight, the outside pattern becomes bars,","Ao luar, a estampa de fora vira grades,"],["and behind them I can plainly see a woman.","e atrás delas consigo ver claramente uma mulher."],["By daylight she is subdued, quiet,","À luz do dia ela fica contida, quieta,"],["but at night she takes hold of the bars and shakes them hard.","mas à noite ela agarra as grades e as sacode com força."],["I wonder whether there are many women behind that paper,","Eu me pergunto se há muitas mulheres atrás daquele papel,"],["or only one creeping around very fast.","ou só uma, rastejando muito depressa."],["John says I must not let my fancy run away with me.","John diz que não devo deixar a imaginação me dominar."],["He thinks I am improving.","Ele acha que estou melhorando."]]},{"t":"Free","mood":"nnnnwwwwwgggnggnnn","keys":"locked pulled shook peeled yards creep instead smoothly shoulder fits mark axe darling plantain stops short fainted","ck":[["This is our last day here, and I have locked the door.","Este é o nosso último dia aqui, e eu tranquei a porta."],["As soon as it was moonlight, I ran to help her.","Assim que veio o luar, corri para ajudá-la."],["I pulled and she shook, I shook and she pulled,","Eu puxava e ela sacudia, eu sacudia e ela puxava,"],["and before morning we had peeled off yards of that paper.","e antes do amanhecer tínhamos arrancado metros daquele papel."],["I do not want to go out,","Não quero sair,"],["because outside you have to creep on the ground,","porque lá fora é preciso rastejar no chão,"],["and everything is green instead of yellow.","e tudo é verde em vez de amarelo."],["But here I can creep smoothly on the floor,","Mas aqui posso rastejar suavemente pelo chão,"],["and my shoulder fits perfectly into the long mark around the wall.","e o meu ombro se encaixa perfeitamente na longa marca ao redor da parede."],["Now John is at the door, shouting for an axe.","Agora John está à porta, pedindo um machado aos gritos."],["\"Open the door, my darling!\"","\"Abra a porta, querida!\""],["\"I can't,\" I say.","\"Não posso\", eu digo."],["\"The key is under a plantain leaf by the front steps.\"","\"A chave está debaixo de uma folha de tanchagem, perto dos degraus da frente.\""],["He opens the door at last and stops short.","Ele finalmente abre a porta e para de repente."],["\"What are you doing?\" he cries.","\"O que você está fazendo?\", ele grita."],["\"I've got out at last,\" I say, \"in spite of you and Jane.","\"Finalmente saí\", eu digo, \"apesar de você e da Jane."],["And I've pulled off most of the paper, so you can't put me back!\"","E arranquei quase todo o papel, então você não pode me pôr de volta!\""],["Now why should that man have fainted?","Ora, por que aquele homem havia de desmaiar?"],["But he did, and right across my path by the wall,","Mas desmaiou, e bem no meu caminho junto à parede,"],["so that I had to creep over him every time!","de modo que eu tinha de rastejar por cima dele toda vez!"]]}]},{"id":"tiger","title":"The Lady, or the Tiger?","pt":"A Dama ou o Tigre?","author":"Frank R. Stockton","year":1882,"genre":"romance","level":"C1","c":["#3a1d0c","#c7772a"],"motif":"doors","chapters":[{"t":"The Arena","keys":"olden semi barbaric florid untrammelled borrowed notions arena refined accused sufficient opposite identical fiercest tear punishment guilt suitable reward innocence administering fairness","ck":[["In the very olden time there lived a semi-barbaric king,","Em tempos muito antigos vivia um rei semibárbaro,"],["whose ideas were large, florid and untrammelled.","cujas ideias eram grandiosas, floreadas e livres de amarras."],["Among his borrowed notions was that of the public arena,","Entre as suas ideias emprestadas estava a da arena pública,"],["in which, he believed, the minds of his subjects would be refined and cultured.","na qual, acreditava ele, a mente dos seus súditos seria refinada e cultivada."],["When a subject was accused of a crime of sufficient importance,","Quando um súdito era acusado de um crime de importância suficiente,"],["his fate was decided in this arena.","o seu destino era decidido nessa arena."],["Opposite him stood two identical doors.","Diante dele havia duas portas idênticas."],["Behind one waited a hungry tiger,","Atrás de uma esperava um tigre faminto,"],["the fiercest and most cruel that could be found,","o mais feroz e cruel que se pudesse encontrar,"],["which would immediately tear him to pieces","que imediatamente o faria em pedaços"],["as a punishment for his guilt.","como castigo pela sua culpa."],["Behind the other stood a lady,","Atrás da outra estava uma dama,"],["the most suitable to his years and station,","a mais adequada à sua idade e posição,"],["and he was married to her on the spot,","e ele se casava com ela ali mesmo,"],["as a reward for his innocence.","como recompensa pela sua inocência."],["It did not matter if he already had a wife and family.","Não importava se ele já tinha esposa e família."],["The accused could not know which door to choose.","O acusado não tinha como saber que porta escolher."],["This was the king's method of administering justice,","Esse era o método do rei para fazer justiça,"],["and its perfect fairness is obvious.","e a sua perfeita imparcialidade é óbvia."]]},{"t":"The Princess's Secret","keys":"daughter blooming fervent imperious courtier humble handsome brave kingdom discovered prison appointed trial princess loveliest maidens court dared intensity","ck":[["The king had a daughter as blooming as his most florid fancies,","O rei tinha uma filha tão viçosa quanto as suas fantasias mais floreadas,"],["with a soul as fervent and imperious as his own.","com uma alma tão ardente e imperiosa quanto a dele."],["She loved a young courtier of humble birth,","Ela amava um jovem cortesão de origem humilde,"],["handsome and brave beyond all others in the kingdom.","bonito e corajoso acima de todos os outros do reino."],["When the king discovered their secret,","Quando o rei descobriu o segredo deles,"],["the young man was thrown into prison","o jovem foi jogado na prisão"],["and a day was appointed for his trial in the arena.","e foi marcado um dia para o seu julgamento na arena."],["The princess, with the power of gold and the will of a woman,","A princesa, com o poder do ouro e a vontade de uma mulher,"],["did what no one had ever done before:","fez o que ninguém jamais tinha feito:"],["she learned the secret of the doors.","descobriu o segredo das portas."],["She knew which room held the tiger","Ela sabia qual sala guardava o tigre"],["and which held the lady.","e qual guardava a dama."],["And she knew the lady too:","E ela também conhecia a dama:"],["one of the loveliest maidens of the court,","uma das donzelas mais encantadoras da corte,"],["who had dared to raise her eyes to the man she loved.","que tinha ousado erguer os olhos para o homem que ela amava."],["The princess hated her with all the intensity of her barbaric blood.","A princesa a odiava com toda a intensidade do seu sangue bárbaro."]]},{"t":"Which Door?","mood":"nnsnsnsnnsnnnnnnnnn","keys":"custom bow fixed anxious glance raised slight movement lover slightest hesitation anguish imagining torn claws worse opened","ck":[["On the day of the trial, the young man walked into the arena","No dia do julgamento, o jovem entrou na arena"],["and turned, as was the custom, to bow to the king.","e se virou, como era o costume, para se curvar diante do rei."],["But his eyes were fixed on the princess beside him.","Mas os olhos dele estavam fixos na princesa ao lado do rei."],["He understood at once that she knew the secret.","Ele entendeu na hora que ela sabia o segredo."],["His quick and anxious glance asked the question:","O seu olhar rápido e ansioso fez a pergunta:"],["\"Which?\"","\"Qual?\""],["She raised her hand and made a slight, quick movement towards the right.","Ela ergueu a mão e fez um movimento leve e rápido para a direita."],["No one but her lover saw it.","Ninguém além do amado viu."],["Without the slightest hesitation, he walked across the arena","Sem a menor hesitação, ele atravessou a arena"],["and opened the door on the right.","e abriu a porta da direita."],["Now, the point of the story is this:","Agora, a questão da história é esta:"],["did the tiger come out of that door, or did the lady?","foi o tigre que saiu daquela porta, ou a dama?"],["Think of the princess's long nights of anguish,","Pense nas longas noites de angústia da princesa,"],["imagining her lover torn apart by the tiger's claws,","imaginando o amado despedaçado pelas garras do tigre,"],["or, worse, in the arms of that other woman.","ou, pior, nos braços daquela outra mulher."],["The question is not an easy one,","A pergunta não é fácil,"],["and I leave it with all of you:","e eu a deixo com todos vocês:"],["which came out of the opened door,","quem saiu pela porta aberta,"],["the lady, or the tiger?","a dama ou o tigre?"]]}]},{"id":"frankenstein","title":"Frankenstein","pt":"Frankenstein","author":"Mary Shelley","year":1818,"genre":"ficcao","level":"C1","c":["#14221c","#4f8a6a"],"motif":"bolt","chapters":[{"t":"The Spark of Life","mood":"nnnnnnnnnssssms","keys":"earliest youth consumed passion heaven devoted chemistry anatomy succeeded capable bestowing lifeless matter solitary chamber graveyards neglecting dreary beheld toils glimmer creature breathed convulsive limbs","ck":[["From my earliest youth, I was consumed by a passion","Desde a minha primeira juventude, fui consumido por uma paixão"],["to discover the secrets of heaven and earth.","por descobrir os segredos do céu e da terra."],["At the university of Ingolstadt,","Na universidade de Ingolstadt,"],["I devoted myself day and night to chemistry and anatomy,","dediquei-me dia e noite à química e à anatomia,"],["until at last I succeeded in discovering the cause of life itself.","até que por fim consegui descobrir a causa da própria vida."],["I became capable of bestowing animation upon lifeless matter.","Tornei-me capaz de dar vida à matéria sem vida."],["For nearly two years I worked in a solitary chamber,","Por quase dois anos trabalhei num quarto solitário,"],["collecting bones from graveyards","recolhendo ossos de cemitérios"],["and neglecting my friends, my family and my health.","e abandonando os meus amigos, a minha família e a minha saúde."],["It was on a dreary night of November","Foi numa noite sombria de novembro"],["that I beheld the accomplishment of my toils.","que contemplei a conclusão das minhas fadigas."],["By the glimmer of the half-extinguished light,","Sob o brilho fraco da luz quase apagada,"],["I saw the dull yellow eye of the creature open.","vi o olho amarelo e opaco da criatura se abrir."],["It breathed hard,","Ela respirou com dificuldade,"],["and a convulsive motion agitated its limbs.","e um movimento convulsivo agitou os seus membros."]]},{"t":"The Horror","mood":"nnnmssssmnnsmmmsg","keys":"desired ardour exceeded moderation vanished breathless disgust scarcely arteries beneath lustrous pearls luxuries horrid contrast watery shrivelled endure aspect rushed disturbed wretch curtain jaws muttered inarticulate grin detain fled","ck":[["I had desired it with an ardour that far exceeded moderation,","Eu tinha desejado aquilo com um ardor que excedia em muito a moderação,"],["but now that I had finished,","mas agora que tinha terminado,"],["the beauty of the dream vanished,","a beleza do sonho desapareceu,"],["and breathless horror and disgust filled my heart.","e um horror sufocante e uma repulsa encheram o meu coração."],["His yellow skin scarcely covered the work of muscles and arteries beneath;","A pele amarela mal cobria o trabalho dos músculos e das artérias por baixo;"],["his hair was of a lustrous black,","o cabelo era de um preto brilhante,"],["and his teeth were white as pearls,","e os dentes eram brancos como pérolas,"],["but these luxuries only formed a more horrid contrast","mas esses luxos só formavam um contraste mais horrível"],["with his watery eyes and his shrivelled complexion.","com os olhos aguados e a pele enrugada."],["Unable to endure the aspect of the being I had created,","Incapaz de suportar o aspecto do ser que eu tinha criado,"],["I rushed out of the room","saí correndo do quarto"],["and threw myself on my bed.","e me joguei na cama."],["I was disturbed by the wildest dreams.","Fui perturbado pelos sonhos mais delirantes."],["When I awoke, the wretch was standing beside me,","Quando acordei, o desgraçado estava de pé ao meu lado,"],["holding up the curtain of the bed.","segurando a cortina da cama."],["His jaws opened, and he muttered some inarticulate sounds,","As mandíbulas se abriram, e ele murmurou alguns sons inarticulados,"],["while a grin wrinkled his cheeks.","enquanto um sorriso enrugava as suas bochechas."],["He stretched out a hand to detain me,","Ele estendeu a mão para me deter,"],["but I escaped and fled into the night.","mas eu escapei e fugi noite adentro."]]},{"t":"The Creature Speaks","mood":"nnnnttttttnnnttg","keys":"glaciers advancing superhuman reception wretched hated miserable detest spurn creator bound ties dissoluble annihilation wandered driven benevolent misery fiend virtuous","ck":[["Two years later, among the glaciers of the Alps,","Dois anos depois, entre as geleiras dos Alpes,"],["I saw the figure of a man advancing towards me with superhuman speed.","vi a figura de um homem avançando na minha direção com velocidade sobre-humana."],["It was the wretch whom I had created.","Era o desgraçado que eu tinha criado."],["\"I expected this reception,\" said the creature.","\"Eu esperava essa recepção\", disse a criatura."],["\"All men hate the wretched;","\"Todos os homens odeiam os desgraçados;"],["how, then, must I be hated,","como, então, devo ser odiado eu,"],["who am miserable beyond all living things!","que sou infeliz acima de todos os seres vivos!"],["Yet you, my creator, detest and spurn me,","E mesmo você, meu criador, me detesta e me rejeita,"],["your creature, to whom you are bound by ties","a mim, sua criatura, a quem você está ligado por laços"],["only dissoluble by the annihilation of one of us.\"","que só a aniquilação de um de nós pode desfazer.\""],["He told me how he had wandered alone through forests,","Ele me contou como tinha vagado sozinho pelas florestas,"],["how he had learned to speak by watching a poor family,","como tinha aprendido a falar observando uma família pobre,"],["and how they had screamed and driven him away when he showed his face.","e como eles tinham gritado e o expulsado quando ele mostrou o rosto."],["\"I was benevolent and good;","\"Eu era benevolente e bom;"],["misery made me a fiend.","a miséria me transformou num demônio."],["Make me happy, and I shall again be virtuous.\"","Faça-me feliz, e voltarei a ser virtuoso.\""]]}]}];
+BOOKS.push(...NEWB);
+const LEVELS=['A1','A2','B1','B2','C1'];
 const WRE=/([\p{L}']+)/u;
 BOOKS.forEach(b=>b.chapters.forEach(c=>c.en=c.ck.map(k=>k[0]).join(' ')));
 function groups(c){const out=[];let g=[];for(const k of c.ck){g.push(k);if(/[.!?]"?$/.test(k[0])){out.push(g);g=[]}}if(g.length)out.push(g);return out}
@@ -1850,7 +1885,684 @@ year|jɪr|ano
 years|jɪrz|anos
 yellow|ˈjɛloʊ|amarelo
 you|juː|você
-young|jʌŋ|jovem`.split('\n').forEach(l=>{const p=l.split('|');DICT[p[0]]=[p[1],p[2]]});
+young|jʌŋ|jovem
+hen|hɛn|galinha
+farm|fɑːrm|fazenda
+friends|frɛndz|amigos
+cat|kæt|gato
+dog|dɔːɡ|cachorro
+duck|dʌk|pato
+seeds|siːdz|sementes
+plant|plænt|plantar; planta
+these|ðiːz|estes, estas
+myself|ˌmaɪˈsɛlf|eu mesmo, a mim mesmo
+warm|wɔːrm|quente, morno
+wheat|wiːt|trigo
+cut|kʌt|cortar; cortou
+herself|hərˈsɛlf|ela mesma, a si mesma
+mill|mɪl|moinho
+miller|ˈmɪlər|moleiro
+flour|ˈflaʊər|farinha
+bread|brɛd|pão
+kitchen|ˈkɪtʃən|cozinha
+smelled|smɛld|cheirava, tinha cheiro
+ate|eɪt|comeu (passado de eat)
+chicks|tʃɪks|pintinhos
+saturday|ˈsætərdi|sábado
+lucy|ˈluːsi|Lucy (nome)
+sees|siːz|vê
+robot|ˈroʊˌbɑːt|robô
+has|hæz|tem
+short|ʃɔːrt|curto, baixo
+arms|ɑːrmz|braços
+pushes|ˈpʊʃəz|aperta, empurra
+button|ˈbʌtən|botão
+its|ɪts|seu, sua (de coisa ou animal)
+hello|həˈloʊ|olá
+bip|bɪp|Bip (nome)
+clean|kliːn|limpar; limpo
+play|pleɪ|brincar, jogar, tocar
+smiles|smaɪlz|sorri
+welcome|ˈwɛlkəm|bem-vindo
+wants|wɑːnts|quer
+make|meɪk|fazer
+breakfast|ˈbrɛkfəst|café da manhã
+puts|pʊts|põe, coloca
+eggs|ɛɡz|ovos
+milk|mɪlk|leite
+sugar|ˈʃʊɡər|açúcar
+salt|sɔːlt|sal
+lucy's|ˈluːsiz|de Lucy
+drinks|drɪŋks|bebe
+bip's|bɪps|de Bip
+learning|ˈlɜːrnɪŋ|aprendendo
+laughs|læfs|ri
+gives|ɡɪvz|dá
+book|bʊk|livro
+recipes|ˈrɛsəpiz|receitas
+robots|ˈroʊˌbɑːts|robôs
+scared|skɛrd|assustado, com medo
+lamps|læmps|lâmpadas, luminárias
+story|ˈstɔːri|história
+best|bɛst|melhor
+max|mæks|Max (nome)
+sleeps|sliːps|dorme
+today|təˈdeɪ|hoje
+beds|bɛdz|camas
+sofa|ˈsoʊfə|sofá
+sad|sæd|triste
+asks|æsks|pergunta
+goes|ɡoʊz|vai
+clues|kluːz|pistas
+finds|faɪndz|encontra
+gate|ɡeɪt|portão
+bench|bɛntʃ|banco (de praça)
+bakery|ˈbeɪkəri|padaria
+laughing|ˈlæfɪŋ|rindo
+counter|ˈkaʊntər|balcão
+piece|piːs|pedaço
+cake|keɪk|bolo
+loves|lʌvz|ama, adora
+cakes|keɪks|bolos
+sunday|ˈsʌnˌdeɪ|domingo
+pays|peɪz|paga
+together|təˈɡɛðər|juntos
+dollar|ˈdɑːlər|dólar
+eighty|ˈeɪti|oitenta
+cents|sɛnts|centavos
+della|ˈdɛlə|Della (nome)
+christmas|ˈkrɪsməs|Natal
+husband|ˈhʌzbənd|marido
+cheap|tʃiːp|barato
+apartment|əˈpɑːrtmənt|apartamento
+poor|puːr|pobre
+treasures|ˈtrɛʒərz|tesouros
+jim's|dʒɪmz|de Jim
+which|wɪtʃ|que, o qual; qual
+father's|ˈfɑːðərz|do pai
+grandfather's|ˈɡrændˌfɑːðərz|do avô
+della's|ˈdɛləz|de Della
+hair|hɛr|cabelo
+knees|niːz|joelhos
+mirror|ˈmɪrər|espelho
+coat|koʊt|casaco
+hat|hæt|chapéu
+sign|saɪn|placa, sinal
+madame|ˈmædəm|madame, senhora
+sofronie|ˈsɑːfrəni|Sofronie (nome)
+kinds|kaɪndz|tipos
+buy|baɪ|comprar
+twenty|ˈtwɛnti|vinte
+present|ˈprɛzənt|presente
+simple|ˈsɪmpəl|simples
+chain|tʃeɪn|corrente
+expression|ɪkˈsprɛʃən|expressão
+combs|koʊmz|pentes
+each|iːtʃ|cada
+more|mɔːr|mais
+gifts|ɡɪfts|presentes
+wisest|ˈwaɪzəst|os mais sábios
+family|ˈfæməli|família
+fire|ˈfaɪər|fogo, lareira
+sergeant|ˈsɑːrdʒənt|sargento
+major|ˈmeɪdʒər|major (Sergeant-Major = sargento-mor)
+morris|ˈmɔːrəs|Morris (nome)
+returned|rɪˈtɜːrnd|voltou
+india|ˈɪndiə|Índia
+dry|draɪ|seco
+monkey's|ˈmʌŋkiz|de macaco
+paw|pɔː|pata
+spell|spɛl|feitiço
+wishes|ˈwɪʃɪz|desejos
+threw|θruː|jogou, atirou (passado de throw)
+quickly|ˈkwɪkli|rapidamente, depressa
+pulled|pʊld|puxou
+wish|wɪʃ|desejo; desejar
+sensible|ˈsɛnsəbəl|sensato
+pounds|paʊndz|libras (dinheiro)
+father|ˈfɑːðər|pai
+son|sʌn|filho
+herbert|ˈhɜːrbərt|Herbert (nome)
+need|niːd|precisar de
+held|hɛld|segurou (passado de hold); held up = ergueu
+dropped|drɑːpt|deixou cair
+twisted|ˈtwɪstɪd|torceu, se contorceu
+factory|ˈfæktəri|fábrica
+afternoon|ˌæftərˈnuːn|tarde
+clothes|kloʊðz|roupas
+knocked|nɑːkt|bateu (à porta)
+machines|məˈʃiːnz|máquinas
+loss|lɔːs|perda
+quiet|ˈkwaɪət|baixo, silencioso, quieto
+it's|ɪts|é, está (it is)
+remembered|rɪˈmɛmbərd|lembrou
+son's|sʌnz|do filho
+broken|ˈbroʊkən|quebrado, destroçado
+hiram|ˈhaɪrəm|Hiram (nome)
+otis|ˈoʊtɪs|Otis (sobrenome)
+wealthy|ˈwɛlθi|rico
+american|əˈmɛrəkən|americano
+diplomat|ˈdɪpləˌmæt|diplomata
+canterville|ˈkæntərvɪl|Canterville (nome do lugar)
+ancient|ˈeɪntʃənt|antigo
+mansion|ˈmænʃən|mansão
+warned|wɔːrnd|avisou
+haunted|ˈhɔːntɪd|assombrado
+lord|lɔːrd|lorde
+admitted|ədˈmɪtɪd|admitiu
+ghost|ɡoʊst|fantasma
+seen|siːn|visto (particípio de see)
+several|ˈsɛvrəl|vários
+members|ˈmɛmbərz|membros
+furniture|ˈfɜːrnɪtʃər|mobília, móveis
+price|praɪs|preço
+replied|rɪˈplaɪd|respondeu
+america|əˈmɛrəkə|América
+such|sʌtʃ|tal, tão
+thing|θɪŋ|coisa
+europe|ˈjʊrəp|Europa
+museums|mjuˈziːəmz|museus
+evening|ˈiːvnɪŋ|noite, fim de tarde
+noticed|ˈnoʊtəst|notou, percebeu
+stain|steɪn|mancha
+library|ˈlaɪbrɛˌriː|biblioteca
+housekeeper|ˈhaʊˌskiːpər|governanta
+explained|ɪkˈspleɪnd|explicou
+trembling|ˈtrɛmbəlɪŋ|trêmulo, tremendo
+lady|ˈleɪdi|dama, senhora; Lady (título)
+eleanore|ˈɛlənɔːr|Eleanore (nome)
+murdered|ˈmɜːrdərd|assassinado
+spot|spɑːt|lugar, ponto
+nonsense|ˈnɑːnsɛns|bobagem, absurdo
+washington|ˈwɑːʃɪŋtən|Washington (nome)
+eldest|ˈɛldəst|mais velho
+remover|rɪˈmuːvər|removedor
+moments|ˈmoʊmənts|instantes, momentos
+exactly|ɪɡˈzæktli|exatamente
+awakened|əˈweɪkənd|acordado, despertado
+curious|ˈkjʊriəs|curioso
+corridor|ˈkɔːrədər|corredor
+chains|tʃeɪnz|correntes
+closer|ˈkloʊsər|mais perto
+slippers|ˈslɪpərz|chinelos
+appearance|əˈpɪrəns|aparência
+burning|ˈbɜːrnɪŋ|queimando, aceso
+coals|koʊlz|brasas, carvões
+heavy|ˈhɛvi|pesado
+hanging|ˈhæŋɪŋ|pendurado
+wrists|rɪsts|pulsos
+sir|sɜːr|senhor
+really|ˈrɪli|realmente
+insist|ˌɪnˈsɪst|insistir
+oil|ɔɪl|óleo; lubrificar
+placed|pleɪst|colocou
+moment|ˈmoʊmənt|momento
+perfectly|ˈpɜːrfəktli|perfeitamente
+overcome|ˈoʊvərˌkʌm|tomado, dominado; superar
+indignation|ˌɪndɪɡˈneɪʃən|indignação
+terrified|ˈtɛrəˌfaɪd|aterrorizou; aterrorizado
+dukes|duːks|duques
+servants|ˈsɜːrvənts|criados
+bishop|ˈbɪʃəp|bispo
+insulted|ˌɪnˈsʌltɪd|insultado
+twins|twɪnz|gêmeos
+pillow|ˈpɪloʊ|travesseiro
+head|hɛd|cabeça
+escaped|ɪˈskeɪpt|fugiu, escapou
+hurry|ˈhɜːri|pressa (in a hurry = às pressas)
+passed|pæst|passou, passaram
+miserable|ˈmɪzərəbəl|infeliz, desgraçado
+playing|ˈpleɪɪŋ|brincando; playing tricks = pregando peças
+tricks|trɪks|truques, peças
+ever|ˈɛvər|alguma vez, jamais
+frightened|ˈfraɪtənd|assustado
+virginia|vərˈdʒɪnjə|Virginia (nome)
+daughter|ˈdɔːtər|filha
+looking|ˈlʊkɪŋ|olhando
+falling|ˈfɑːlɪŋ|caindo
+leaves|liːvz|folhas
+death|dɛθ|morte
+grass|ɡræs|grama
+rest|rɛst|descansar; descanso
+pray|preɪ|rezar
+holding|ˈhoʊldɪŋ|segurando
+jewels|ˈdʒuːəlz|joias
+peace|piːs|paz
+steep|stiːp|íngreme
+cutting|ˈkʌtɪŋ|corte (na rocha, para a ferrovia)
+narrow|ˈnɛroʊ|estreito
+railway|ˈreɪlˌweɪ|ferrovia, estrada de ferro
+standing|ˈstændɪŋ|em pé, parado
+expected|ɪkˈspɛktəd|esperava
+towards|təˈwɔːrdz|em direção a
+way|weɪ|jeito, maneira; caminho
+climbed|klaɪmd|subiu, escalou; climbed down = desceu
+rough|rʌf|áspero, acidentado
+eyebrows|ˈaɪˌbraʊz|sobrancelhas
+post|poʊst|posto
+loneliest|ˈloʊnliəst|mais solitário
+place|pleɪs|lugar
+rose|roʊz|ergueram-se, subiram (passado de rise)
+sides|saɪdz|lados
+shutting|ˈʃʌtɪŋ|fechando; shutting out = bloqueando
+except|ɪkˈsɛpt|exceto
+strip|strɪp|faixa, tira
+beside|bɪˈsaɪd|ao lado de
+burned|bɜːrnd|queimava, ardia
+danger|ˈdeɪndʒər|perigo
+doubtful|ˈdaʊtfəl|em dúvida, duvidoso
+whether|ˈwɛðər|se (dúvida)
+invited|ˌɪnˈvaɪtəd|convidou
+hung|hʌŋ|pendurado (passado de hang)
+secret|ˈsiːkrət|segredo
+cry|kraɪ|gritar, chorar
+figure|ˈfɪɡjər|figura, vulto
+arm|ɑːrm|braço
+waving|ˈweɪvɪŋ|acenando
+violently|ˈvaɪələntli|violentamente
+vanished|ˈvænɪʃt|sumiu, desapareceu
+accident|ˈæksədənt|acidente
+killed|kɪld|morto(s), matou
+paused|pɔːzd|fez uma pausa
+passing|ˈpæsɪŋ|que passa, de passagem
+train|treɪn|trem
+rings|rɪŋz|toca (sino, campainha)
+shouts|ʃaʊts|grita
+warning|ˈwɔːrnɪŋ|aviso, alerta
+return|rɪˈtɜːrn|voltar
+doctor|ˈdɑːktər|médico, doutor
+reached|riːtʃt|chegou a, alcançou
+edge|ɛdʒ|beira, borda
+setting|ˈsɛtɪŋ|se pondo (o sol)
+wildly|ˈwaɪldli|freneticamente, descontroladamente
+horror|ˈhɔːrər|horror
+seized|siːzd|agarrou, tomou conta de
+group|ɡruːp|grupo
+workers|ˈwɜːrkərz|trabalhadores
+happened|ˈhæpənd|aconteceu
+running|ˈrʌnɪŋ|correndo
+driver|ˈdraɪvər|motorista, maquinista
+waved|weɪvd|acenou
+doing|ˈduːɪŋ|fazendo
+gestures|ˈdʒɛstʃərz|gestos
+visions|ˈvɪʒənz|visões
+utterson|ˈʌtərsən|Utterson (sobrenome)
+serious|ˈsɪriəs|sério
+respected|rɪˈspɛktɪd|respeitado
+lawyer|ˈlɔːjər|advogado
+often|ˈɔːfən|frequentemente, muitas vezes
+london|ˈlʌndən|Londres
+cousin|ˈkʌzən|primo, prima
+enfield|ˈɛnfild|Enfield (sobrenome)
+windowless|ˈwɪndoʊləs|sem janelas
+building|ˈbɪldɪŋ|prédio, edifício
+reminds|riˈmaɪndz|lembra (reminds me of = me faz lembrar de)
+winter|ˈwɪntər|inverno
+girl|ɡɜːrl|menina
+over|ˈoʊvər|por cima de, sobre
+hateful|ˈheɪtfəl|odioso
+deformed|dɪˈfɔːrmd|deformado
+although|ˌɔːlˈðoʊ|embora
+explain|ɪkˈspleɪn|explicar
+avoid|əˈvɔɪd|evitar
+scandal|ˈskændəl|escândalo
+agreed|əˈɡriːd|concordou
+cheque|tʃɛk|cheque
+signed|saɪnd|assinado
+respectable|rɪˈspɛktəbəl|respeitável
+hyde|haɪd|Hyde (sobrenome)
+because|bɪˈkɔːz|porque
+knew|nuː|sabia, conhecia (passado de know)
+dr|draɪv|Dr. (doutor)
+henry|ˈhɛnri|Henry (nome)
+jekyll|ˈdʒɛkəl|Jekyll (sobrenome)
+written|ˈrɪtən|escrito (particípio de write)
+leaving|ˈliːvɪŋ|deixando
+edward|ˈɛdwərd|Edward (nome)
+shocked|ʃɑːkt|chocado
+brutal|ˈbruːtəl|brutal
+crime|kraɪm|crime
+maid|meɪd|criada, empregada
+moonlight|ˈmuːnˌlaɪt|luar
+elderly|ˈɛldərli|idoso
+gentleman|ˈdʒɛntəlmən|cavalheiro, senhor
+ask|æsk|pedir, perguntar
+directions|dərˈɛkʃənz|indicações (de caminho)
+temper|ˈtɛmpər|temperamento; lose one's temper = perder a paciência
+recognised|ˈrɛkəɡˌnaɪzd|reconheceu
+murderer|ˈmɜːrdərər|assassino
+searched|sɜːrtʃt|revistou, procurou
+rooms|ruːmz|quartos, aposentos
+without|wɪˈθaʊt|sem
+trace|treɪs|rastro, vestígio
+immediately|ˌɪˈmiːˌdiːətli|imediatamente
+deathly|ˈdɛθli|mortalmente
+ill|ɪl|doente
+swear|swɛr|jurar
+god|ɡɑːd|Deus
+troubled|ˈtrʌbəld|perturbou, preocupou
+deeply|ˈdiːpli|profundamente
+hyde's|haɪdz|de Hyde
+handwriting|ˈhænˌdraɪtɪŋ|letra, caligrafia
+jekyll's|ˈdʒɛkəlz|de Jekyll
+identical|aɪˈdɛntɪkəl|idêntico
+butler|ˈbʌtlər|mordomo
+poole|puːl|Poole (sobrenome)
+terror|ˈtɛrər|terror, pavor
+master|ˈmæstər|patrão, senhor
+laboratory|ˈlæbrəˌtɔːri|laboratório
+broke|broʊk|quebrou; broke down the door = arrombou a porta
+axe|æks|machado
+lay|leɪ|jazia, estava deitado (passado de lie)
+desk|dɛsk|escrivaninha, mesa
+addressed|əˈdrɛst|endereçado
+confessed|kənˈfɛst|confessou
+invented|ˌɪnˈvɛntəd|inventou
+drug|drʌɡ|droga, remédio
+separated|ˈsɛpərˌeɪtɪd|separava
+nature|ˈneɪtʃər|natureza
+whenever|wɛˈnɛvər|sempre que, quando quisesse
+wished|wɪʃt|desejava, quisesse
+until|ənˈtɪl|até que, até
+change|tʃeɪndʒ|mudar, transformar-se; mudança
+ending|ˈɛndɪŋ|encerrando, terminando
+life|laɪf|vida
+unhappy|ənˈhæpi|infeliz
+concluded|kənˈkluːdəd|concluiu
+seldom|ˈsɛldəm|raramente
+ordinary|ˈɔːrdəˌnɛri|comum
+secure|sɪˈkjʊr|conseguir, garantir
+ancestral|ænˈsɛstrəl|ancestral
+hall|hɔːl|mansão, salão
+summer|ˈsʌmər|verão
+colonial|kəˈloʊniəl|colonial
+hereditary|hərˈɛdəˌtɛri|hereditário
+estate|ɪˈsteɪt|propriedade
+asking|ˈæskɪŋ|pedindo
+fate|feɪt|destino
+physician|fəˈzɪʃən|médico
+perhaps|pərˈhæps|talvez
+reason|ˈriːzən|motivo, razão
+get|ɡɛt|ficar, conseguir; get well = melhorar
+well|wɛl|bem
+faster|ˈfæstər|mais rápido
+believe|bɪˈliːv|acreditar
+suffer|ˈsʌfər|sofrer
+temporary|ˈtɛmpərˌɛri|temporário, passageiro
+depression|dɪˈprɛʃən|depressão
+slight|slaɪt|leve, ligeiro
+hysterical|hɪˈstɛrɪkəl|histérico
+tendency|ˈtɛndənsi|tendência
+absolutely|ˌæbsəˈluːtli|absolutamente
+forbidden|ˈfɔːrbɪdən|proibido
+personally|ˈpɜːrsənəli|pessoalmente
+congenial|kənˈdʒiːnjəl|agradável, compatível
+excitement|ɪkˈsaɪtmənt|estímulo, agitação
+once|wʌns|antes, uma vez
+nursery|ˈnɜːrsəri|quarto de crianças
+barred|bɑːrd|gradeado, com grades
+worse|wɜːrs|pior
+paper|ˈpeɪpər|papel, papel de parede
+smouldering|ˈsmoʊldərɪŋ|ardendo sem chama, em brasa
+unclean|ənˈkliːn|sujo, impuro
+pattern|ˈpætərn|estampa, padrão
+commits|kəˈmɪts|comete
+artistic|ɑːrˈtɪstɪk|artístico
+sin|sɪn|pecado
+lie|laɪ|ficar deitado
+great|ɡreɪt|grande, enorme
+immovable|ˌɪˈmuːvəbəl|imóvel, impossível de mover
+nailed|neɪld|pregado
+vicious|ˈvɪʃəs|perverso, maldoso
+influence|ˈɪnfluəns|influência
+recurrent|rɪˈkɜːrənt|recorrente
+lolls|lɑːlz|pende, cai frouxo
+neck|nɛk|pescoço
+bulbous|ˈbʌlbəs|bulboso, saltado
+stare|stɛr|encarar, olhar fixamente
+upside|ˈʌpˈsaɪd|upside down = de cabeça para baixo
+fond|fɑːnd|afeiçoado (fond of = que gosta de)
+spite|spaɪt|in spite of = apesar de
+wallpaper|ˈwɔːlˌpeɪpər|papel de parede
+becomes|bɪˈkʌmz|vira, torna-se
+bars|bɑːrz|grades, barras
+plainly|ˈpleɪnli|claramente
+daylight|ˈdeɪˌlaɪt|luz do dia
+subdued|səbˈduːd|contido, discreto
+hold|hoʊld|take hold of = agarrar; segurar
+shakes|ʃeɪks|sacode
+hard|hɑːrd|com força; difícil
+wonder|ˈwʌndər|perguntar-se; maravilha
+women|ˈwɪmən|mulheres
+or|ɔːr|ou
+creeping|ˈkriːpɪŋ|rastejando
+let|lɛt|deixar
+fancy|ˈfænsi|imaginação, fantasia
+thinks|θɪŋks|acha, pensa
+improving|ˌɪmˈpruːvɪŋ|melhorando
+shook|ʃʊk|sacudiu (passado de shake)
+peeled|piːld|arrancou, descascou
+yards|jɑːrdz|jardas (≈ metros)
+creep|kriːp|rastejar
+instead|ˌɪnˈstɛd|em vez de (instead of)
+smoothly|ˈsmuːðli|suavemente
+shoulder|ˈʃoʊldər|ombro
+fits|fɪts|encaixa, cabe
+mark|mɑːrk|marca
+shouting|ˈʃaʊtɪŋ|gritando
+darling|ˈdɑːrlɪŋ|querido, querida
+can't|kænt|não posso, não consigo (cannot)
+key|kiː|chave
+plantain|ˈplæntən|tanchagem (planta)
+leaf|liːf|folha
+cries|kraɪz|grita, chora
+i've|aɪv|eu tenho (I have)
+should|ʃʊd|deveria; why should = por que haveria de
+fainted|ˈfeɪntɪd|desmaiou
+olden|ˈoʊldən|antigo (olden time = tempos antigos)
+semi|ˈsɛmi|semi-
+barbaric|bɑːrˈbærɪk|bárbaro
+king|kɪŋ|rei
+whose|huːz|cujo, cuja
+ideas|aɪˈdiːəz|ideias
+florid|ˈflɔːrəd|floreado, exagerado
+untrammelled|ʌnˈtræməld|sem amarras, livre
+among|əˈmʌŋ|entre
+borrowed|ˈbɑːˌroʊd|emprestado
+notions|ˈnoʊʃənz|ideias, noções
+public|ˈpʌblɪk|público
+arena|ərˈiːnə|arena
+believed|bɪˈliːvd|acreditava
+minds|maɪndz|mentes
+subjects|ˈsʌbdʒɪkts|súditos
+refined|rəˈfaɪnd|refinado
+cultured|ˈkʌltʃərd|culto, cultivado
+subject|ˈsʌbdʒɪkt|súdito
+accused|əˈkjuːzd|acusado
+sufficient|səˈfɪʃənt|suficiente
+importance|ˌɪmˈpɔːrtəns|importância
+opposite|ˈɑːpəzət|em frente a, diante de
+tiger|ˈtaɪɡər|tigre
+fiercest|ˈfɪrsəst|mais feroz
+cruel|ˈkruːəl|cruel
+tear|tɛr|rasgar, despedaçar
+pieces|ˈpiːsəz|pedaços
+punishment|ˈpʌnɪʃmənt|castigo, punição
+guilt|ɡɪlt|culpa
+suitable|ˈsuːtəbəl|adequado
+station|ˈsteɪʃən|posição social
+married|ˈmɛrid|casado
+reward|rɪˈwɔːrd|recompensa
+innocence|ˈɪnəsəns|inocência
+matter|ˈmætər|importar; matéria
+choose|tʃuːz|escolher
+king's|kɪŋz|do rei
+method|ˈmɛθəd|método
+administering|ædˈmɪnɪˌstɜːrɪŋ|administrar, aplicar
+justice|ˈdʒʌstəs|justiça
+fairness|ˈfɛrnəs|imparcialidade, justiça
+obvious|ˈɑːbviəs|óbvio
+blooming|ˈbluːmɪŋ|viçoso, florescente
+fancies|ˈfænsiz|fantasias
+soul|soʊl|alma
+fervent|ˈfɜːrvənt|ardente, fervoroso
+imperious|ˌɪmˈpɪriəs|imperioso, autoritário
+own|oʊn|próprio (his own = o dele)
+courtier|ˈkɔːrtiər|cortesão
+humble|ˈhʌmbəl|humilde
+birth|bɜːrθ|nascimento, origem
+handsome|ˈhænsəm|bonito
+brave|breɪv|corajoso
+beyond|bɪˈɑːnd|além de, acima de
+others|ˈʌðərz|outros
+kingdom|ˈkɪŋdəm|reino
+discovered|dɪˈskʌvərd|descobriu
+thrown|θroʊn|jogado (particípio de throw)
+prison|ˈprɪzən|prisão
+appointed|əˈpɔɪntɪd|marcado, designado
+trial|ˈtraɪəl|julgamento
+princess|ˈprɪnsɛs|princesa
+power|ˈpaʊər|poder
+done|dʌn|feito (particípio de do)
+learned|lɜːrnd|aprendeu, descobriu
+loveliest|ˈlʌvliəst|mais encantador, mais lindo
+maidens|ˈmeɪdənz|donzelas
+court|kɔːrt|corte
+dared|dɛrd|ousou
+raise|reɪz|erguer, levantar
+intensity|ɪnˈtɛnsəti|intensidade
+custom|ˈkʌstəm|costume
+bow|baʊ|curvar-se, fazer reverência
+fixed|fɪkst|fixo
+anxious|ˈæŋkʃəs|ansioso
+glance|ɡlæns|olhar rápido
+movement|ˈmuːvmənt|movimento
+lover|ˈlʌvər|amado, amante
+slightest|ˈslaɪtəst|menor, mais leve
+hesitation|ˌhɛzəˈteɪʃən|hesitação
+point|pɔɪnt|questão, ponto
+princess's|ˈprɪnsɛsɪz|da princesa
+anguish|ˈæŋɡwɪʃ|angústia
+imagining|ˌɪˈmædʒənɪŋ|imaginando
+torn|tɔːrn|despedaçado, rasgado
+tiger's|ˈtaɪɡərz|do tigre
+claws|klɔːz|garras
+leave|liːv|deixar
+earliest|ˈɜːrliəst|mais cedo, primeiro
+youth|juːθ|juventude
+consumed|kənˈsuːmd|consumido
+passion|ˈpæʃən|paixão
+discover|dɪˈskʌvər|descobrir
+secrets|ˈsiːkrəts|segredos
+heaven|ˈhɛvən|céu
+university|ˌjuːnəˈvɜːrsəti|universidade
+ingolstadt|ˈɪŋɡəlʃtæt|Ingolstadt (cidade alemã)
+devoted|dɪˈvoʊtɪd|dediquei (devoted myself = me dediquei)
+chemistry|ˈkɛməstri|química
+anatomy|əˈnætəmi|anatomia
+succeeded|səkˈsiːdɪd|consegui, tive sucesso
+discovering|dɪˈskʌvərɪŋ|descobrir
+cause|kɑːz|causa
+itself|ˌɪtˈsɛlf|própria, em si
+capable|ˈkeɪpəbəl|capaz
+bestowing|bɪˈstoʊɪŋ|conceder, dar
+animation|ˌænəˈmeɪʃən|vida, animação
+upon|əˈpɑːn|sobre, a
+lifeless|ˈlaɪfləs|sem vida
+nearly|ˈnɪrli|quase
+solitary|ˈsɑːləˌtɛri|solitário
+chamber|ˈtʃeɪmbər|quarto, câmara
+collecting|kəˈlɛktɪŋ|recolhendo
+bones|boʊnz|ossos
+graveyards|ˈɡreɪˌvjɑːrdz|cemitérios
+neglecting|nɪˈɡlɛktɪŋ|negligenciando, abandonando
+health|hɛlθ|saúde
+dreary|ˈdrɪri|sombrio, triste
+november|noʊˈvɛmbər|novembro
+beheld|biˈhɛld|contemplei, vi (passado de behold)
+accomplishment|əˈkɑːmplɪʃmənt|realização, conclusão
+toils|tɔɪlz|fadigas, trabalhos
+glimmer|ˈɡlɪmər|brilho fraco
+half|hæf|meio, metade
+extinguished|ɪkˈstɪŋɡwɪʃt|apagado
+dull|dʌl|opaco, sem brilho
+creature|ˈkriːtʃər|criatura
+breathed|briːðd|respirou
+convulsive|kənˈvʌlsɪv|convulsivo
+motion|ˈmoʊʃən|movimento
+agitated|ˈædʒəˌteɪtɪd|agitou
+limbs|lɪmz|membros (braços e pernas)
+desired|dɪˈzaɪərd|desejado
+ardour|ˈɑːrdər|ardor
+exceeded|ɪkˈsiːdəd|excedeu
+moderation|ˌmɑːdərˈeɪʃən|moderação
+finished|ˈfɪnɪʃt|terminado
+beauty|ˈbjuːti|beleza
+dream|driːm|sonho
+breathless|ˈbrɛθləs|sufocante, sem fôlego
+disgust|dɪsˈɡʌst|nojo, repulsa
+skin|skɪn|pele
+scarcely|ˈskɛrsli|mal, quase não
+muscles|ˈmʌsəlz|músculos
+arteries|ˈɑːrtəriz|artérias
+beneath|bɪˈniːθ|por baixo, embaixo
+lustrous|ˈlʌstrəs|brilhante, lustroso
+teeth|tiːθ|dentes
+pearls|pɜːrlz|pérolas
+luxuries|ˈlʌɡʒəriz|luxos
+formed|fɔːrmd|formavam
+horrid|ˈhɔːrəd|horrível
+contrast|ˈkɑːntræst|contraste
+watery|ˈwɔːtəri|aguado, lacrimejante
+shrivelled|ˈʃrɪvəld|enrugado, murcho
+complexion|kəmˈplɛkʃən|tez, pele do rosto
+unable|əˈneɪbəl|incapaz
+endure|ɛndˈjʊr|suportar
+aspect|ˈæˌspɛkt|aspecto
+being|ˈbiːɪŋ|ser
+created|kriˈeɪtəd|criado
+rushed|rʌʃt|correu, saiu correndo
+disturbed|dɪˈstɜːrbd|perturbado
+wildest|ˈwaɪldɪst|mais delirantes, mais loucos
+dreams|driːmz|sonhos
+awoke|əˈwoʊk|acordei (passado de awake)
+wretch|rɛtʃ|desgraçado, miserável
+curtain|ˈkɜːrtən|cortina
+jaws|dʒɔːz|mandíbulas
+muttered|ˈmʌtərd|murmurou, resmungou
+inarticulate|ˌɪnɑːrˈtɪkjələt|inarticulado
+grin|ɡrɪn|sorriso largo
+wrinkled|ˈrɪŋkəld|enrugou
+cheeks|tʃiːks|bochechas
+stretched|strɛtʃt|estendeu, esticou
+detain|dɪˈteɪn|deter
+fled|flɛd|fugiu (passado de flee)
+glaciers|ˈɡleɪʃərz|geleiras
+alps|ælps|Alpes
+advancing|ədˈvænsɪŋ|avançando
+superhuman|ˌsuːpərˈhjuːmən|sobre-humano
+speed|spiːd|velocidade
+whom|huːm|quem, a quem, que
+reception|rɪˈsɛpʃən|recepção
+wretched|ˈrɛtʃɪd|desgraçados, infelizes
+living|ˈlɪvɪŋ|vivo
+things|θɪŋz|coisas, seres
+yet|jɛt|no entanto; ainda
+creator|kriˈeɪtər|criador
+detest|dɪˈtɛst|detestar
+spurn|spɜːrn|rejeitar, desprezar
+bound|baʊnd|ligado, preso
+ties|taɪz|laços
+dissoluble|dɪˈsɑːljəbəl|que pode ser desfeito
+annihilation|əˌnaɪəˈleɪʃən|aniquilação
+wandered|ˈwɑːndərd|vagou, perambulou
+speak|spiːk|falar
+driven|ˈdrɪvən|expulso (driven away = expulsado)
+benevolent|bəˈnɛvələnt|benevolente
+misery|ˈmɪzəri|miséria, sofrimento
+fiend|fiːnd|demônio
+shall|ʃæl|(futuro) vou, voltarei a
+virtuous|ˈvɜːrtʃuəs|virtuoso`.split('\n').forEach(l=>{const p=l.split('|');DICT[p[0]]=[p[1],p[2]]});
 
 const KEY='ingles-livros-v1';
 const FRESH=()=>({words:{},days:{},ch:0,book:'usher',done:{},xp:0,lv:1,medals:{},ends:{},visited:{},perfect:0,quizPaid:{},pron:{},emo:true});
@@ -1903,14 +2615,14 @@ function sentences(t){return t.match(/[^.!?]+[.!?]+"?\s*/g)||[t]}
 const book=()=>BOOKS.find(b=>b.id===S.book)||BOOKS[0];
 const chap=()=>{const b=book();if(!(S.ch>=0&&S.ch<b.chapters.length))S.ch=0;return b.chapters[S.ch]};
 const gname=g=>(GENRES.find(x=>x[0]===g)||['',''])[1];
-const yr=y=>y<0?'séc. VI a.C.':String(y);
+const yr=y=>y==null?'tradição oral':y<0?'séc. VI a.C.':String(y);
 function renderCh(){
   stopListen();closePop();
   const b=book(),c=chap(),keys=new Set(c.keys.split(' ')),nEnds=b.chapters.filter(x=>x.end).length;
   if(c.end)reachEnd(b,c);
   $('chTitle').textContent=b.path||b.chapters.length<2?c.t:`Capítulo ${S.ch+1}: ${c.t}`;
   $('bkSub').textContent=`${b.pt} · ${b.orig?'História original':b.author+' ('+yr(b.year)+')'} · ${b.path?'história interativa':b.chapters.length+' capítulos'} · nível ${b.level}`;
-  $('bkNote').textContent=b.orig?'História original escrita para o app Inglês com Livros.':`Adaptação simplificada de "${b.title}", de ${b.author} (${yr(b.year)}, domínio público).`;
+  $('bkNote').textContent=b.orig?'História original escrita para o app Inglês com Livros.':`${['B2','C1'].includes(b.level)?'Adaptação resumida':'Adaptação simplificada'} de "${b.title}", de ${b.author} (${yr(b.year)}, domínio público).`;
   $('hUsher').style.display=b.id==='usher'?'':'none';$('hGen').hidden=b.id==='usher';
   if(b.id!=='usher')$('hGen').innerHTML=`<div class="hgt"><span>${esc(gname(b.genre))}${b.path?' · interativa':''}</span><b>${esc(b.pt)}</b><small lang="en">${esc(b.title)}</small>${b.orig?'<small> · história original</small>':''}</div><div class="hgm">${motifSvg(b)}</div>`;
   $('hGen').style.background=`linear-gradient(120deg,${b.c[1]},${b.c[0]} 70%)`;
@@ -2018,7 +2730,7 @@ function renderQuiz(){
 }
 function answer(ok){
   const q=QZ.Q[QZ.i];QZ.answered=true;QZ.right=ok;
-  if(ok)QZ.score++;else if(q.w&&(!S.words[q.w]||S.words[q.w].s!=='learn')){S.words[q.w]={s:'learn',box:1,due:today()};QZ.addLearn=true;save();paint()}
+  if(ok)QZ.score++;else if(q.w&&(!S.words[q.w]||S.words[q.w].s!=='learn')){S.words[q.w]={s:'learn',box:1,due:today(),src:here()};QZ.addLearn=true;save();paint()}
   if(ok&&q.say)say(q.say);renderQuiz();
 }
 function quizEnd(){
@@ -2144,43 +2856,123 @@ $('text').onclick=e=>{const w=e.target.closest('.w');if(w){e.stopPropagation();c
 document.addEventListener('click',e=>{if(!e.target.closest('#pop')&&!e.target.closest('.w'))closePop()});
 addEventListener('scroll',()=>{if(!$('pop').hidden)closePop()},{passive:true});
 $('pSay').onclick=()=>cur&&say(cur);
-function mark(w,s){
-  if(s==='learn'){const o=S.words[w];if(!(o&&o.s==='learn'))S.words[w]={s:'learn',box:1,due:today()}}else S.words[w]={s:'known'};
+const here=()=>({b:book().id,c:S.ch});
+function mark(w,s,src){
+  if(s==='learn'){const o=S.words[w];if(!(o&&o.s==='learn'))S.words[w]={s:'learn',box:1,due:today(),src:src||here()}}else S.words[w]={s:'known'};
   save();paint();checkMedals();
 }
 $('pKnow').onclick=()=>{if(!cur)return;mark(cur,'known');closePop()};
-$('pLearn').onclick=()=>{if(!cur)return;const w=cur,was=!!S.words[w]&&S.words[w].s==='learn';mark(w,'learn');closePop();toast(was?`"${w}" já está na revisão`:`"${w}" foi para a revisão`)};
+$('pLearn').onclick=()=>{if(!cur)return;const w=cur,was=!!S.words[w]&&S.words[w].s==='learn';mark(w,'learn',here());closePop();toast(was?`"${w}" já está na revisão`:`"${w}" foi para a revisão`)};
 
 /* revisão */
-let revQ=[],revShow=false;
+let revQ=[],revShow=false,RC=null;
+const REVMODES=[['mix','Misturar'],['classic','Clássico'],['reverse','Invertido'],['listen','Ouvir e escrever'],['speak','Falar']];
+let micFail=false;
+const canSpeak=()=>!micFail&&!!(SRN()||WSR());
 function dueList(){const t=today();return Object.keys(S.words).filter(w=>S.words[w].s==='learn'&&S.words[w].due<=t)}
+/* frase em que a palavra apareceu, com a tradução: primeiro o capítulo onde foi marcada, depois qualquer livro */
+const CTXC={};
 function context(w){
-  const re=new RegExp("(^|[^\\p{L}'])("+w+")(?![\\p{L}'])",'iu');
-  for(const b of BOOKS)for(const c of b.chapters)for(const g of groups(c)){const s=g.map(k=>k[0]).join(' ');if(re.test(s))return esc(s).replace(re,'$1<b>$2</b>')}
-  return '';
+  const o=S.words[w]||{},src=o.src||{},ck=w+'|'+(src.b||'')+':'+(src.c==null?'':src.c);
+  if(CTXC[ck])return CTXC[ck];
+  const re=new RegExp("(^|[^\\p{L}'])("+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+")(?![\\p{L}'])",'iu');
+  const sb=BOOKS.find(b=>b.id===src.b),chs=[];
+  if(sb){if(sb.chapters[src.c])chs.push(sb.chapters[src.c]);chs.push(...sb.chapters)}
+  BOOKS.forEach(b=>chs.push(...b.chapters));
+  let r={en:'',pt:'',html:'',blank:''};
+  for(const c of chs)for(const g of groups(c)){const s=noq2(g.map(k=>k[0]).join(' '));if(re.test(s)){r={en:s,pt:noq2(g.map(k=>k[1]).join(' ')),html:esc(s).replace(re,'$1<b>$2</b>'),blank:esc(s).replace(re,'$1<b>_____</b>')};return CTXC[ck]=r}}
+  return CTXC[ck]=r;
 }
+function noq2(s){return s.replace(/^["“”]+|["“”]+$/g,'').replace(/(^|\s)["“”]|["“”](?=\s|$)/g,'$1').trim()}
+const normW=s=>String(s||'').toLowerCase().replace(/[’`]/g,"'").replace(/[^\p{L}']/gu,'').trim();
+function lev(a,b){const m=a.length,n=b.length,D=Array.from({length:m+1},(_,i)=>[i,...new Array(n).fill(0)]);for(let j=1;j<=n;j++)D[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return D[m][n]}
+function pickType(w){
+  const o=S.words[w],has=!!DICT[w],m=S.revMode||'mix';
+  const ok=t=>t==='classic'||(t==='speak'?canSpeak():true)&&(t!=='reverse'&&t!=='speak'||has);
+  if(m!=='mix')return ok(m)?m:'classic';
+  if(o.box<=1)return 'classic';
+  const opts=['classic','reverse','listen','speak'].filter(ok);
+  return opts[Math.random()*opts.length|0];
+}
+const REVLBL={classic:'Clássico · o que significa?',reverse:'Invertido · como se diz em inglês?',listen:'Ouvir e escrever',speak:'Falar a palavra'};
+const MIC_I='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 function renderRev(){
   revQ=revQ.filter(w=>S.words[w]&&S.words[w].s==='learn');
-  if(!revQ.length){revQ=dueList();revShow=false}
+  if(!revQ.length){revQ=dueList();revShow=false;RC=null}
   const learning=Object.values(S.words).filter(o=>o.s==='learn').length;
   $('revInfo').textContent=revQ.length?`${revQ.length} para revisar hoje · ${learning} aprendendo`:`${learning} palavras aprendendo`;
+  const m=S.revMode||'mix';
+  $('revModes').innerHTML=REVMODES.filter(([k])=>k!=='speak'||canSpeak()||m==='speak').map(([k,n])=>`<button data-rm="${k}" aria-pressed="${m===k}">${n}</button>`).join('');
   const c=$('card');
-  if(!revQ.length){c.innerHTML=`<div class="empty"><b>Tudo revisado</b>${learning?'Volte amanhã para a próxima rodada.':'Toque numa palavra durante a leitura e escolha "Aprender" para criar seus cartões.'}</div>`;return}
-  const w=revQ[0],d=DICT[w]||['','(sem tradução)'],o=S.words[w];
-  c.innerHTML=`<button class="say" data-a="say" aria-label="Ouvir">${SPK}</button><div class="cw" lang="en">${esc(w)}</div>
-  <div class="boxes" aria-label="Nível ${o.box} de 5">${[1,2,3,4,5].map(i=>`<i class="${i<=o.box?'f':''}"></i>`).join('')}</div>
-  <div class="ctx" lang="en">${context(w)}</div>`+
-  (revShow?`<div class="ipa">/${esc(d[0])}/</div><div class="cpt">${esc(d[1])}</div><div class="cb"><button class="no" data-a="no">Errei</button><button class="yes" data-a="yes">Lembrei</button></div>`
-  :`<button class="big" data-a="show">Mostrar tradução</button>`);
+  if(!revQ.length){RC=null;c.innerHTML=`<div class="empty"><b>Tudo revisado</b>${learning?'Volte amanhã para a próxima rodada.':'Toque numa palavra durante a leitura e escolha "Aprender" para criar seus cartões.'}</div>`;return}
+  const w=revQ[0];
+  if(!RC||RC.w!==w)RC={w,t:pickType(w),done:false,tries:0,res:null,said:'',typed:''};
+  const d=DICT[w]||['','(sem tradução)'],o=S.words[w],x=context(w),t=RC.t;
+  const boxes=`<div class="boxes" aria-label="Nível ${o.box} de 5">${[1,2,3,4,5].map(i=>`<i class="${i<=o.box?'f':''}"></i>`).join('')}</div>`;
+  const ptMean=`<div class="cpt">${esc(d[1])}</div>`;
+  const ctxPt=x.pt?`<div class="ctxpt" lang="pt-BR">${esc(x.pt)}</div>`:'';
+  const ctxEn=h=>x.en?`<div class="ctx" lang="en">${h}</div>`:'';
+  const wordRow=`<div class="cwr"><button class="say" data-a="say" aria-label="Ouvir">${SPK}</button><div class="cw" lang="en">${esc(w)}</div></div>`;
+  const grade=`<div class="cb"><button class="no" data-a="no">Errei</button><button class="yes" data-a="yes">Lembrei</button></div>`;
+  let h=`<div class="ctype">${REVLBL[t]}</div>`;
+  if(t==='classic'){
+    h+=wordRow+boxes+ctxEn(x.html);
+    h+=revShow?`<div class="ipa">/${esc(d[0])}/</div>${ptMean}${ctxPt}${grade}`:`<button class="big" data-a="show">Mostrar tradução</button>`;
+  }else if(t==='reverse'){
+    h+=ptMean+boxes+ctxPt;
+    h+=revShow?`${wordRow}<div class="ipa">/${esc(d[0])}/</div>${ctxEn(x.html)}${grade}`:`${ctxEn(x.blank)}<button class="big" data-a="show">Mostrar resposta</button>`;
+  }else if(t==='listen'){
+    h+=`<button class="say lg" data-a="say" aria-label="Ouvir de novo">${SPK}</button>`+boxes;
+    if(!RC.done)h+=`<p class="clab">Ouça e escreva a palavra em inglês.</p><input id="revIn" class="revin" type="text" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escreva aqui" value="${esc(RC.typed)}"><button class="big" data-a="check">Verificar</button><button class="skip" data-a="giveup">Não sei</button>`;
+    else h+=`<div class="fb ${RC.res==='no'?'bad':'ok'}">${RC.res==='yes'?'<b>Acertou!</b>':RC.res==='near'?`<b>Quase!</b> Você escreveu "${esc(RC.typed)}". Repare na grafia.`:`<b>Resposta certa:</b>`+(RC.typed?` você escreveu "${esc(RC.typed)}".`:'')}</div>${wordRow}<div class="ipa">/${esc(d[0])}/</div>${ptMean}${ctxEn(x.html)}${ctxPt}<button class="big" data-a="cont">Continuar</button>`;
+  }else{
+    h+=ptMean+boxes+ctxPt+ctxEn(RC.done||RC.tries>=2?x.html:x.blank);
+    if(RC.done||RC.tries>=2)h+=wordRow+`<div class="ipa">/${esc(d[0])}/</div>`;
+    if(RC.said)h+=`<p class="prSaid">${RC.ok?'Boa pronúncia! ':''}Ouvi: "${esc(RC.said)}"</p>`;
+    if(RC.done&&RC.res==='no')h+=`<p class="clab">Como você precisou ouvir a resposta, a palavra volta para a revisão.</p>`;
+    if(RC.done)h+=`<button class="big" data-a="cont">Continuar</button>`;
+    else h+=`<p class="clab" id="revSt">${RC.busy?'Ouvindo... fale agora.':RC.tries?(RC.tries>=2?'Ouça a palavra e tente mais uma vez.':'Não foi bem isso. Tente de novo.'):'Diga a palavra em inglês em voz alta.'}</p><button class="mic${RC.busy?' on':''}" data-a="mic" aria-label="Falar">${MIC_I}</button><div class="cb"><button class="no" data-a="giveup">${RC.tries>=2?'Errei':'Não lembro'}</button><button class="sm2" data-a="noMic">Agora não posso falar</button></div>`;
+  }
+  c.innerHTML=h;
+  const inp=$('revIn');if(inp){inp.oninput=()=>RC.typed=inp.value;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();revCheck()}}}
+  if(t==='listen'&&!RC.played){RC.played=true;setTimeout(()=>say(w),250)}
+}
+function revGrade(ok){
+  const w=revQ[0],o=S.words[w];if(!o)return;
+  if(ok){o.box++;revQ.shift();if(o.box>5){S.words[w]={s:'known'};toast(`"${w}" agora está em Já sei`)}else o.due=addDays(INT[o.box-1])}
+  else{o.box=1;o.due=today();revQ.push(revQ.shift())}
+  RC=null;revShow=false;save();paint();renderRev();
+}
+function revCheck(){
+  const inp=$('revIn'),w=RC.w,v=normW(inp?inp.value:RC.typed);if(!v){toast('Escreva a palavra que você ouviu');return}
+  RC.typed=inp?inp.value.trim():RC.typed;const ww=normW(w);
+  RC.res=v===ww?'yes':(ww.length>=5&&lev(v,ww)===1?'near':'no');RC.done=true;
+  if(RC.res!=='no')say(w);renderRev();
+}
+async function revMic(){
+  if(RC.busy)return;RC.busy=true;renderRev();
+  const r=await hearOnce();RC.busy=false;
+  if(r===null){micFail=true;toast('Microfone indisponível aqui. O cartão virou clássico.');RC.t='classic';return renderRev()}
+  const w=normW(RC.w),ms=r.map(s=>s.toLowerCase());
+  if(!r.length){toast('Não ouvi nada. Toque no microfone e fale perto do celular.');return renderRev()}
+  RC.said=r[0]||'';
+  const hit=ms.some(m=>(m.match(/[\p{L}']+/gu)||[]).some(tk=>{tk=normW(tk);return tk===w||(w.length>=5&&lev(tk,w)===1)}));
+  if(hit){RC.ok=true;RC.done=true;RC.res=RC.tries>=2?'no':'yes';say(RC.w)}else{RC.tries++;if(RC.tries>=2)setTimeout(()=>say(RC.w),300)}
+  renderRev();
 }
 $('card').onclick=e=>{
-  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,w=revQ[0],o=S.words[w];
+  const b=e.target.closest('[data-a]');if(!b||!RC)return;const a=b.dataset.a,w=RC.w;
   if(a==='say')return say(w);
   if(a==='show'){revShow=true;return renderRev()}
-  if(a==='yes'){o.box++;revQ.shift();if(o.box>5){S.words[w]={s:'known'};toast(`"${w}" agora está em Já sei`)}else o.due=addDays(INT[o.box-1])}
-  if(a==='no'){o.box=1;o.due=today();revQ.push(revQ.shift())}
-  revShow=false;save();paint();renderRev();
+  if(a==='yes')return revGrade(true);
+  if(a==='no')return revGrade(false);
+  if(a==='check')return revCheck();
+  if(a==='giveup'){RC.done=true;RC.res='no';say(w);return renderRev()}
+  if(a==='cont')return revGrade(RC.res==='yes'||RC.res==='near');
+  if(a==='mic')return revMic();
+  if(a==='noMic'){RC.t='classic';revShow=false;return renderRev()}
 };
+$('revModes').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;S.revMode=b.dataset.rm;save();RC=null;revShow=false;renderRev()};
 
 /* palavras */
 function renderWords(){
@@ -2219,6 +3011,17 @@ document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-v]')
 
 /* biblioteca */
 const MOTIF={
+hen:(f,d)=>`<path d="M20 60c-6-20 4-38 22-38 6 0 10 3 12 8l10 2-8 6c4 16-6 30-22 30-6 0-11-3-14-8z" fill="${f}"/><path d="M44 20c0-6 4-10 8-10-1 4 2 6 0 10z" fill="#c8402c"/><circle cx="52" cy="34" r="2.5" fill="${d}"/><path d="M28 48c6 4 14 4 20-2" stroke="${d}" stroke-width="2" fill="none" opacity=".4"/><path d="M32 70v8M42 70v8" stroke="#e8b34a" stroke-width="3"/>`,
+robot:(f,d)=>`<path d="M40 6v8" stroke="${f}" stroke-width="3"/><circle cx="40" cy="6" r="4" fill="#e8b34a"/><rect x="18" y="14" width="44" height="30" rx="8" fill="${f}"/><circle cx="31" cy="29" r="5" fill="#5ab0f0"/><circle cx="49" cy="29" r="5" fill="#5ab0f0"/><rect x="22" y="48" width="36" height="26" rx="6" fill="${f}"/><rect x="34" y="54" width="12" height="8" rx="2" fill="${d}" opacity=".35"/><path d="M22 54l-10 10M58 54l10 10" stroke="${f}" stroke-width="5" stroke-linecap="round"/>`,
+dog:(f,d)=>`<ellipse cx="40" cy="48" rx="22" ry="20" fill="${f}"/><path d="M18 30c-8 6-8 22-2 26l8-18zM62 30c8 6 8 22 2 26l-8-18z" fill="#a8783a"/><circle cx="32" cy="44" r="3" fill="${d}"/><circle cx="48" cy="44" r="3" fill="${d}"/><ellipse cx="40" cy="54" rx="5" ry="4" fill="${d}"/><path d="M40 58v4" stroke="${d}" stroke-width="2"/>`,
+gift:(f,d)=>`<rect x="12" y="32" width="56" height="40" rx="3" fill="${f}"/><rect x="8" y="24" width="64" height="12" rx="3" fill="${f}"/><path d="M40 24v48" stroke="#c8402c" stroke-width="7"/><path d="M40 24c-10-14-24-10-18-2 3 4 12 3 18 2zM40 24c10-14 24-10 18-2-3 4-12 3-18 2z" fill="none" stroke="#c8402c" stroke-width="4"/>`,
+paw:(f,d)=>`<path d="M30 76c-4-14-2-30 4-40l-6-18c-1-4 4-6 6-2l6 16 2-22c0-4 6-4 6 0l0 22 6-18c2-4 7-2 6 2l-6 20c6 10 6 26 2 40z" fill="${f}"/><path d="M34 50c4 2 10 2 14 0" stroke="${d}" stroke-width="2" fill="none" opacity=".4"/>`,
+ghost:(f,d)=>`<path d="M16 74V36a24 24 0 0 1 48 0v38l-8-6-8 6-8-6-8 6-8-6z" fill="${f}"/><ellipse cx="32" cy="36" rx="4" ry="6" fill="${d}"/><ellipse cx="48" cy="36" rx="4" ry="6" fill="${d}"/><path d="M8 52h10M62 52h10" stroke="${f}" stroke-width="4" stroke-dasharray="4 3"/>`,
+signal:(f,d)=>`<rect x="37" y="30" width="6" height="46" fill="${f}"/><rect x="26" y="6" width="28" height="30" rx="6" fill="${f}"/><circle cx="40" cy="20" r="8" fill="#e0402c"/><circle cx="40" cy="20" r="14" fill="#e0402c" opacity=".25"/><path d="M8 76h64" stroke="${f}" stroke-width="4"/>`,
+flask:(f,d)=>`<path d="M32 6h16v24l18 36c2 5-1 10-6 10H20c-5 0-8-5-6-10l18-36z" fill="${f}"/><path d="M22 56h36l6 12c1 3-1 6-4 6H20c-3 0-5-3-4-6z" fill="#7ac05a"/><circle cx="36" cy="62" r="3" fill="#fff" opacity=".6"/><circle cx="46" cy="66" r="2" fill="#fff" opacity=".6"/>`,
+wallpaper:(f,d)=>`<rect x="8" y="8" width="64" height="64" rx="2" fill="${f}"/>`+[0,1,2].map(r=>[0,1,2].map(c=>`<path d="M${18+c*22} ${20+r*20}c4-8 10-8 10 0s-6 8-10 0" fill="none" stroke="#c9b13a" stroke-width="2.5"/>`).join('')).join('')+`<path d="M8 8v64M72 8v64" stroke="${d}" stroke-width="3" opacity=".4"/>`,
+doors:(f,d)=>`<path d="M8 74V30a14 14 0 0 1 28 0v44zM44 74V30a14 14 0 0 1 28 0v44z" fill="${f}"/><circle cx="30" cy="54" r="2.5" fill="${d}"/><circle cx="50" cy="54" r="2.5" fill="${d}"/><path d="M4 76h72" stroke="${f}" stroke-width="3"/>`,
+bolt:(f,d)=>`<path d="M46 4L18 46h18l-6 30 30-44H42z" fill="#e8d34a"/><path d="M46 4L18 46h18l-6 30 30-44H42z" fill="none" stroke="${f}" stroke-width="2"/>`,
 house:(f,d)=>`<path d="M12 70V36L40 14l28 22v34z" fill="${f}"/><path d="M40 16l-4 14 6 14-5 14 3 12" stroke="${d}" stroke-width="3" fill="none"/><rect x="20" y="44" width="8" height="10" fill="#f2c14e"/><path d="M0 72h80" stroke="${f}" stroke-width="2" opacity=".6"/>`,
 eye:(f,d)=>`<path d="M4 40Q40 6 76 40Q40 74 4 40z" fill="${f}"/><circle cx="40" cy="40" r="16" fill="#8fb3d1"/><circle cx="40" cy="40" r="7" fill="${d}"/><circle cx="45" cy="35" r="3" fill="#fff"/>`,
 glass:(f,d)=>`<circle cx="34" cy="34" r="18" fill="${f}" opacity=".18"/><circle cx="34" cy="34" r="22" fill="none" stroke="${f}" stroke-width="7"/><path d="M51 51l20 20" stroke="${f}" stroke-width="10" stroke-linecap="round"/>`,
@@ -2241,21 +3044,76 @@ function openBook(id){
   if(S.book!==id){S.book=id;const b=book(),d=S.done[id]||[];const i=b.chapters.findIndex((c,k)=>!d.includes(k));S.ch=i<0?0:i}
   save();renderCh();showView('vRead');
 }
+const bkCard=b=>`<button class="bk" data-b="${b.id}"><div class="cv">${cover(b)}</div><span><span class="lvl">${b.level}</span><small>${esc(gname(b.genre))} · ${b.path?'interativa':b.chapters.length+' cap.'}</small></span><b>${esc(b.pt)}</b><small><span lang="en">${esc(b.title)}</span> · ${b.orig?'<span class="og">Original</span>':esc(b.author)}</small><div class="prog" aria-label="${prog(b)}% ${b.path?'dos finais descobertos':'lido'}"><i style="width:${prog(b)}%"></i></div></button>`;
 function renderLib(){
   const lf=S.lf||(S.lf={g:'all',l:'all'}),cb=book();
   $('cont').innerHTML=`<button class="cont" data-b="${cb.id}"><div class="cv">${cover(cb)}</div><span><small>Continue lendo</small><b>${esc(cb.pt)}</b><small>${cb.path?'História interativa':`Capítulo ${S.ch+1} de ${cb.chapters.length}`}</small></span><span class="go">Ler</span></button>`;
   $('fGenre').innerHTML=[['all','Todos'],['orig','Originais'],...GENRES].map(([k,n])=>`<button data-g="${k}" aria-pressed="${lf.g===k}">${n}</button>`).join('');
-  $('fLevel').innerHTML=[['all','Todos os níveis'],['A1','A1'],['A2','A2'],['B1','B1']].map(([k,n])=>`<button data-l="${k}" aria-pressed="${lf.l===k}">${n}</button>`).join('');
-  const list=BOOKS.filter(b=>(lf.g==='all'||b.genre===lf.g||(lf.g==='orig'&&b.orig))&&(lf.l==='all'||b.level===lf.l));
-  $('grid').innerHTML=list.length?list.map(b=>`<button class="bk" data-b="${b.id}"><div class="cv">${cover(b)}</div><span><span class="lvl">${b.level}</span><small>${esc(gname(b.genre))} · ${b.path?'interativa':b.chapters.length+' cap.'}</small></span><b>${esc(b.pt)}</b><small><span lang="en">${esc(b.title)}</span> · ${b.orig?'<span class="og">Original</span>':esc(b.author)}</small><div class="prog" aria-label="${prog(b)}% ${b.path?'dos finais descobertos':'lido'}"><i style="width:${prog(b)}%"></i></div></button>`).join('')
+  $('fLevel').innerHTML=[['all','Todos os níveis'],...LEVELS.map(l=>[l,l])].map(([k,n])=>`<button data-l="${k}" aria-pressed="${lf.l===k}">${n}</button>`).join('');
+  const list=BOOKS.filter(b=>(lf.g==='all'||b.genre===lf.g||(lf.g==='orig'&&b.orig))&&(lf.l==='all'||b.level===lf.l)).sort((a,b)=>LEVELS.indexOf(a.level)-LEVELS.indexOf(b.level));
+  const P=S.place;
+  $('place').innerHTML=P?`<div class="placeh"><b>Sugeridos para o seu nível (${P.lv})</b><button class="sm" data-test="1">Refazer o teste</button></div><div class="recrow">${recBooks(P.lv).map(bkCard).join('')}</div>`
+    :`<div class="place"><div><b>Qual é o seu nível de inglês?</b><span>Faça o teste de nível (até 15 perguntas, uns 3 minutos) e veja quais livros combinam com você.</span></div><button class="pill" data-test="1">Fazer o teste</button></div>`;
+  $('grid').innerHTML=list.length?list.map(bkCard).join('')
   :'<p class="hint">Nenhum livro com esse filtro ainda. Experimente outro gênero ou nível.</p>';
 }
 $('vLib').onclick=e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.b)return openBook(t.dataset.b);
+  if(t.dataset.test)return startTest();
   if(t.dataset.g){S.lf.g=t.dataset.g;save();renderLib()}
   if(t.dataset.l){S.lf.l=t.dataset.l;save();renderLib()}
 };
+
+/* teste de nível */
+const PTQ=[
+[['O que significa <b lang="en">house</b>?','casa','carro','livro','rua'],['Complete: <span lang="en" class="qen">She ___ a cat.</span>','has','have','is','are',1],['Complete: <span lang="en" class="qen">I ___ hungry.</span>','am','is','are','be',1],['O que significa <b lang="en">yesterday</b>?','ontem','amanhã','hoje','sempre'],['Complete: <span lang="en" class="qen">They ___ to school every day.</span>','go','goes','going','gone',1]],
+[['Complete: <span lang="en" class="qen">Last week we ___ to the beach.</span>','went','go','goes','going',1],['O que significa <b lang="en">afraid</b>?','com medo','cansado','com raiva','feliz'],['Complete: <span lang="en" class="qen">There aren\'t ___ apples left.</span>','any','some','no','much',1],['Complete: <span lang="en" class="qen">She is ___ than her brother.</span>','taller','tallest','more tall','tall',1],['O que significa <b lang="en">kitchen</b>?','cozinha','quarto','jardim','garagem']],
+[['Complete: <span lang="en" class="qen">If it rains tomorrow, we ___ at home.</span>','will stay','stayed','would stayed','are stay',1],['Complete: <span lang="en" class="qen">I have lived here ___ 2015.</span>','since','for','during','from',1],['O que significa <b lang="en">although</b>?','embora','porque','portanto','enquanto'],['Complete: <span lang="en" class="qen">He asked me where I ___.</span>','lived','do live','am live','living',1],['O que significa <b lang="en">to warn</b>?','avisar, alertar','prometer','esquecer','esconder']],
+[['Complete: <span lang="en" class="qen">If I ___ known, I would have helped you.</span>','had','have','would','did',1],['O que significa <b lang="en">reluctant</b>?','relutante, sem vontade','animado','atrasado','cuidadoso'],['Complete: <span lang="en" class="qen">This book ___ by millions of people.</span>','has been read','has read','is reading','reads',1],['Complete: <span lang="en" class="qen">She suggested ___ a taxi.</span>','taking','to take','take','took',1],['O que significa <b lang="en">to overcome</b>?','superar','recusar','esconder','adiar']],
+[['Complete: <span lang="en" class="qen">Hardly ___ arrived when the phone rang.</span>','had I','I had','have I','did I',1],['O que significa <b lang="en">to dwell on</b>?','remoer, ficar pensando em','morar perto de','desistir de','apressar'],['O que significa <b lang="en">unwittingly</b>?','sem perceber, sem querer','de propósito','com cuidado','com raiva'],['Complete: <span lang="en" class="qen">Not until later ___ how serious it was.</span>','did she realise','she realised','she did realise','realised she',1],['O que significa <b lang="en">ruthless</b>?','implacável, cruel','sem dinheiro','preguiçoso','sincero']]];
+const LVDESC={A1:'Iniciante: você entende frases simples do dia a dia.',A2:'Básico: você lê histórias curtas com frases simples no passado.',B1:'Intermediário: você acompanha narrativas com várias frases ligadas e alguns tempos verbais.',B2:'Avançado: você lê textos mais longos, com vocabulário variado e estruturas complexas.',C1:'Fluente: você encara a prosa original dos clássicos, com vocabulário raro e frases longas.'};
+let PT=null;
+function startTest(){PT={lv:0,qs:ptPick(0),i:0,sc:0,pass:-1,n:0,answered:false};showView('vTest');renderTest()}
+function ptPick(lv){return shuffle(PTQ[lv]).slice(0,3).map(q=>({q:q[0],ans:q[1],opts:shuffle(q.slice(1,5)),en:!!q[5]}))}
+function renderTest(){
+  const q=PT.qs[PT.i],total=PT.n+PT.i;
+  $('tsBar').style.width=Math.min(100,(PT.lv*3+PT.i)/15*100)+'%';
+  $('tsStep').textContent=`Pergunta ${total+1} · nível ${LEVELS[PT.lv]}`;
+  $('ts').innerHTML=`<div class="qq">${q.q}</div><div class="opts">${q.opts.map((o,j)=>`<button class="opt${PT.answered?(o===q.ans?' ok':o===PT.choice?' bad':''):''}" data-op="${j}"${PT.answered?' disabled':''}${q.en?' lang="en"':''}>${esc(o)}</button>`).join('')}</div>${PT.answered?'':'<button class="skip" data-idk="1">Não sei</button>'}`;
+}
+function ptNext(){
+  PT.answered=false;PT.choice=null;PT.i++;
+  if(PT.i<PT.qs.length)return renderTest();
+  const ok=PT.sc>=2;PT.n+=PT.i;
+  if(ok)PT.pass=PT.lv;
+  if(ok&&PT.lv<LEVELS.length-1){PT.lv++;PT.qs=ptPick(PT.lv);PT.i=0;PT.sc=0;return renderTest()}
+  testEnd();
+}
+function testEnd(){
+  const lv=LEVELS[Math.max(0,PT.pass)];S.place={lv,date:today()};S.lf=S.lf||{g:'all',l:'all'};save();
+  $('tsBar').style.width='100%';$('tsStep').textContent='Resultado';
+  const rec=recBooks(lv);
+  $('ts').innerHTML=`<div class="res"><span>Seu nível estimado</span><b>${lv}</b><span>${LVDESC[lv]}</span></div><h2>Livros sugeridos para você</h2><div class="grid">${rec.map(bkCard).join('')}</div><button class="big" data-lvl="${lv}">Ver todos os livros ${lv}</button><button class="skip" data-again="1">Refazer o teste</button>`;
+}
+function recBooks(lv){
+  const i=LEVELS.indexOf(lv),sc=b=>(bookDone(b)?2:0)+(prog(b)>0?-1:0);
+  const same=BOOKS.filter(b=>b.level===lv).sort((a,b)=>sc(a)-sc(b)).slice(0,3);
+  const next=BOOKS.filter(b=>b.level===LEVELS[i+1]&&!bookDone(b)).slice(0,1);
+  const prev=same.length<3?BOOKS.filter(b=>b.level===LEVELS[i-1]&&!bookDone(b)).slice(0,3-same.length):[];
+  return [...same,...prev,...next];
+}
+$('ts').onclick=e=>{
+  const t=e.target.closest('button');if(!t||!PT)return;
+  if(t.dataset.b)return openBook(t.dataset.b);
+  if(t.dataset.lvl){S.lf={g:'all',l:t.dataset.lvl};save();return showView('vLib')}
+  if(t.dataset.again)return startTest();
+  if(PT.answered)return;
+  const q=PT.qs[PT.i];
+  if(t.dataset.idk){PT.answered=true;PT.choice=null;renderTest();return setTimeout(ptNext,900)}
+  if(t.dataset.op!==undefined){PT.choice=q.opts[+t.dataset.op];PT.answered=true;if(PT.choice===q.ans)PT.sc++;renderTest();setTimeout(ptNext,700)}
+};
+$('tsBack').onclick=()=>showView('vLib');
 
 /* meta de 10 minutos */
 function streak(){
@@ -2310,6 +3168,25 @@ if(APP)APP.addListener('backButton',()=>{
 
 /* treino de pronúncia */
 const SR=plug('SpeechRecognition');
+function SRN(){return SR}
+function WSR(){return NATIVE?null:(window.SpeechRecognition||window.webkitSpeechRecognition||null)}
+/* ouve uma vez: lista de frases reconhecidas, [] se não ouviu nada, null se não há microfone */
+async function hearOnce(){
+  try{synth&&synth.cancel()}catch(e){}
+  try{
+    if(SR){
+      const av=await SR.available();if(!av||!av.available)return null;
+      let p=await SR.checkPermissions();if(p.speechRecognition!=='granted')p=await SR.requestPermissions();
+      if(p.speechRecognition!=='granted')return null;
+      const r=await SR.start({language:'en-US',maxResults:5,partialResults:false,popup:false});return (r&&r.matches)||[];
+    }
+    const W=WSR();if(!W)return null;
+    return await new Promise(res=>{const r=new W();r.lang='en-US';r.maxAlternatives=5;r.interimResults=false;let out=[];
+      r.onresult=e=>{out=[...e.results[0]].map(a=>a.transcript)};
+      r.onerror=e=>res(/not-allowed|service-not-allowed|audio-capture/.test(e.error)?null:[]);
+      r.onend=()=>res(out);try{r.start()}catch(e){res(null)}});
+  }catch(e){return []}
+}
 let PR={list:[],i:0,busy:false};
 const ntok=s=>(s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().match(/[\p{L}']+/gu)||[]).map(w=>w.replace(/'/g,''));
 function lcsHits(a,b){
