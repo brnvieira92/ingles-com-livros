@@ -93,3 +93,13 @@ Na Biblioteca, "Importar livro" lê um arquivo do aparelho e cria um livro com t
 - `www/vendor/pdfjs/`: pdf.js 4.10.38 (build legacy, Apache 2.0), carregado só quando um PDF é importado.
 - No app instalado e com internet, o botão Tradução traduz as frases do capítulo e palavras que nenhum dicionário conhece (tradução automática, guardada no aparelho).
 - Não são aceitos: PDF escaneado (imagem), livros com DRM e formatos do Kindle (AZW, KFX, MOBI). O app explica o motivo quando recusa um arquivo.
+
+## Versão web (iPhone e qualquer navegador)
+
+A cada envio para a `main`, o fluxo `.github/workflows/pages.yml` publica o app no GitHub Pages:
+https://brnvieira92.github.io/ingles-com-livros/
+
+- No iPhone, abra o link no **Safari**, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**. O app abre em tela cheia, funciona sem internet (service worker em `www/sw.js`) e guarda o progresso no aparelho.
+- O site publica só os arquivos do app (`index.html`, `manifest.webmanifest`, `sw.js`, dicionário, ícones, leitor de PDF e fontes). Livros EPUB nunca são publicados.
+- Na web, a voz e o treino de pronúncia usam os recursos do navegador e a tradução de frases usa a internet. O lembrete diário só existe no app instalado.
+- Primeira vez: em **Settings > Pages**, a origem (Source) precisa estar em **GitHub Actions**.

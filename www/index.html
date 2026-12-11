@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Inglês com Livros</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inglês Livros">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3ece0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15120e" media="(prefers-color-scheme: dark)">
 <meta name="claude:search" content="Aplicativo para aprender inglês lendo histórias originais e clássicos em domínio público simplificados, numa biblioteca com capas, filtros por gênero (terror, mistério, aventura, fantasia, ficção científica, fábulas, romance, humor) e por nível (A1, A2, B1, B2, C1), teste de nível com sugestão de livros. Importe também os seus próprios livros em EPUB, TXT ou PDF para a seção Meus livros, com nível estimado pelo vocabulário. Toque em qualquer palavra para ver pronúncia, transcrição fonética e tradução, ative a tradução intercalada com o português em vermelho acima de cada trecho em inglês, marque como Sei ou Aprender, ouça o texto em voz alta, com um player fixo de pausar, avançar e voltar frase, com a voz que escolher e com interpretação emocional por frase (sussurro, medo, grito, suspense), resolva exercícios no fim de cada capítulo (vocabulário, lacunas, tradução, montar frases), leia dicas de gramática, jogue uma história interativa com escolhas, ganhe XP, níveis e medalhas, e revise as palavras em flashcards com repetição espaçada, com a frase original traduzida e cartões invertidos, de ouvir e escrever e de falar a palavra. Visual de livro antigo com ilustração de uma casa assombrada à beira de um lago, meta diária de 10 minutos e sequência de dias. Parecido com leitores bilíngues e apps de vocabulário.">
 <style>/* fontes embutidas no app: o visual funciona sem internet */
 @font-face{font-family:'Crimson Pro';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/crimson-pro-latin-400-normal.woff2) format('woff2')}
@@ -3156,6 +3165,9 @@ function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout
 /* voz */
 /* app nativo (Capacitor): voz e lembretes do próprio celular */
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+/* versão web publicada (aberta direto no navegador, não dentro de um frame): funciona offline e pode usar a internet */
+const WEBAPP=!NATIVE&&/^https?:$/.test(location.protocol)&&(()=>{try{return window.self===window.top}catch(e){return false}})();
+if(WEBAPP&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const plug=n=>NATIVE?((CAP.Plugins&&CAP.Plugins[n])||(CAP.registerPlugin&&CAP.registerPlugin(n))||null):null;
 const NTTS=plug('TextToSpeech'),LN=plug('LocalNotifications');
 let nVoices=[];
@@ -3837,7 +3849,7 @@ async function trOnline(list){
   await run();
   return out;
 }
-const canOnline=()=>NATIVE&&navigator.onLine!==false;
+const canOnline=()=>(NATIVE||WEBAPP)&&navigator.onLine!==false;
 
 /* estimativa de nível: vocabulário necessário para entender 95% das palavras + tamanho médio das frases */
 function estLevel(sents){
@@ -4111,7 +4123,7 @@ let trBusy=false;
 async function translateChap(){
   const b=book(),c=chap();if(!b.user||trBusy)return;
   const miss=c.ck.map((k,i)=>k[1]?-1:i).filter(i=>i>=0);if(!miss.length)return;
-  if(!canOnline()){toast(NATIVE?'A tradução das frases precisa de internet':'A tradução das frases funciona no app instalado, com internet');return}
+  if(!canOnline()){toast(NATIVE||WEBAPP?'A tradução das frases precisa de internet':'A tradução das frases funciona no app instalado, com internet');return}
   trBusy=true;$('text').classList.add('trw');toast('Traduzindo o capítulo...');
   try{const out=await trOnline(miss.map(i=>c.ck[i][0]));miss.forEach((i,j)=>{c.ck[i][1]=out[j]||''});
     const rs=await dbAll(),r=rs.find(x=>x.id===b.id);if(r){const ci=b.chapters.indexOf(c);r.chapters[ci].tr=c.ck.map(k=>k[1]);await dbPut(r)}
@@ -4183,7 +4195,7 @@ function lcsHits(a,b){
 const noq=s=>s.replace(/["“”]/g,'').trim();
 const sentList=()=>groups(chap()).map(g=>({en:noq(g.map(k=>k[0]).join(' ')),pt:noq(g.map(k=>k[1]).join(' '))}));
 function prOpen(list,i){if(playing)pauseListen();closePop();PR={list,i:Math.max(0,Math.min(i,list.length-1)),busy:false};$('prSheet').hidden=false;prRender()}
-function prClose(){if(PR.busy){SR.stop().catch(()=>{});PR.busy=false}$('prSheet').hidden=true}
+function prClose(){if(PR.busy){if(SR)SR.stop().catch(()=>{});PR.busy=false}$('prSheet').hidden=true}
 function prRender(res){
   const it=PR.list[PR.i];if(!it)return;let k=0;
   $('prText').innerHTML=it.en.split(/([\p{L}']+)/u).map((t,ix)=>{if(ix%2===0)return esc(t);const c=res?(res.hit[k++]?'ok':'miss'):'';return c?`<span class="${c}">${esc(t)}</span>`:esc(t)}).join('');
@@ -4196,16 +4208,24 @@ function prRender(res){
   $('prCount').textContent=many?`Frase ${PR.i+1} de ${PR.list.length}`:'';
 }
 async function prListen(){
-  if(PR.busy||!SR)return;
+  if(PR.busy||!(SR||WSR()))return;
   try{synth&&synth.cancel()}catch(e){}
   try{
-    const av=await SR.available();if(!av||!av.available)return toast('O reconhecimento de voz não está disponível neste celular');
-    let p=await SR.checkPermissions();if(p.speechRecognition!=='granted')p=await SR.requestPermissions();
-    if(p.speechRecognition!=='granted')return toast('Permita o uso do microfone para treinar a pronúncia');
-    PR.busy=true;prRender();
-    const r=await SR.start({language:'en-US',maxResults:5,partialResults:false,popup:false});
+    let matches;
+    if(SR){
+      const av=await SR.available();if(!av||!av.available)return toast('O reconhecimento de voz não está disponível neste celular');
+      let p=await SR.checkPermissions();if(p.speechRecognition!=='granted')p=await SR.requestPermissions();
+      if(p.speechRecognition!=='granted')return toast('Permita o uso do microfone para treinar a pronúncia');
+      PR.busy=true;prRender();
+      const r=await SR.start({language:'en-US',maxResults:5,partialResults:false,popup:false});matches=(r&&r.matches)||[];
+    }else{
+      /* versão web: reconhecimento de voz do navegador (no iPhone, o do Safari) */
+      PR.busy=true;prRender();
+      matches=await hearOnce();
+      if(matches===null){PR.busy=false;prRender();return toast('Permita o microfone e o reconhecimento de fala para treinar a pronúncia')}
+    }
     PR.busy=false;
-    const it=PR.list[PR.i],target=ntok(it.en),matches=(r&&r.matches)||[];
+    const it=PR.list[PR.i],target=ntok(it.en);
     if(!matches.length){prRender();return toast('Não entendi. Tente de novo, falando perto do celular.')}
     let best=null;
     for(const mt of matches){const hit=lcsHits(target,ntok(mt)),sc=Math.round(hit.filter(Boolean).length/Math.max(1,target.length)*100);if(!best||sc>best.score)best={hit,score:sc,said:mt}}
@@ -4215,7 +4235,7 @@ async function prListen(){
     prRender(best);
   }catch(e){PR.busy=false;prRender();toast('Não consegui ouvir. Tente de novo.')}
 }
-if(SR){
+if(SR||WSR()){
   $('bPron').hidden=false;$('pMic').hidden=false;
   $('bPron').onclick=()=>prOpen(sentList(),playing||paused?pIdx:0);
   $('pMic').onclick=()=>{const w=cur;if(w)prOpen([{en:w,pt:clean((G(w)||['',''])[1])}],0)};

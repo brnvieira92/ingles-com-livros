@@ -1,0 +1,59 @@
+name: Publicar versão web (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Baixar as fontes
+        run: npm install --no-save --no-package-lock @fontsource/crimson-pro@5 @fontsource/im-fell-english@5 @fontsource/inter@5
+
+      - name: Montar o site (só os arquivos do app)
+        run: |
+          mkdir -p _site/fonts _site/icons _site/vendor/pdfjs
+          cp www/index.html www/manifest.webmanifest www/sw.js www/dict-en-pt.txt www/dict-en-pt.LICENSE.txt _site/
+          cp www/icons/*.png _site/icons/
+          cp www/vendor/pdfjs/* _site/vendor/pdfjs/
+          for f in crimson-pro/files/crimson-pro-latin-400-normal crimson-pro/files/crimson-pro-latin-700-normal crimson-pro/files/crimson-pro-latin-400-italic im-fell-english/files/im-fell-english-latin-400-normal inter/files/inter-latin-400-normal inter/files/inter-latin-600-normal inter/files/inter-latin-700-normal; do
+            cp "node_modules/@fontsource/$f.woff2" _site/fonts/
+          done
+          sed -i "s/__VERSAO__/${GITHUB_SHA::8}/" _site/sw.js
+          touch _site/.nojekyll
+          # nunca publicar livros de teste
+          find _site -iname '*.epub' -delete
+          find _site -type f | sort
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
