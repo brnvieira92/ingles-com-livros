@@ -3800,6 +3800,8 @@ function lemCands(w){
 function G(w){
   if(!w)return null;
   const d=DICT[w];if(d)return [d[0],d[1],''];
+  const ct=w.match(/^(.+)'(ll|ve|d|re|m)$/);
+  if(ct){const g=G(ct[1]);if(g&&g[1])return ['',`${g[1]} + ${{ll:'will (futuro)',ve:'have',d:'would / had',re:'are',m:'am'}[ct[2]]}`,'']}
   const o=S.words[w];
   if(BIG){
     const e=BIG.get(w);
@@ -3920,17 +3922,18 @@ const xmlDoc=(s,type)=>{let d=new DOMParser().parseFromString(s,type||'applicati
 const byTag=(d,t)=>[...d.getElementsByTagName('*')].filter(x=>(x.localName||x.nodeName).toLowerCase()===t);
 const resolveP=(base,h)=>{const parts=(base.replace(/[^/]*$/,'')+h).split('/'),out=[];for(const p of parts){if(p==='..')out.pop();else if(p!=='.'&&p!=='')out.push(p)}return out.join('/')};
 const BLOCK=new Set('p div h1 h2 h3 h4 h5 h6 li blockquote section article tr td th dd dt pre figcaption header footer aside nav ul ol table hr br'.split(' '));
-function htmlParas(doc){
-  const out=[],heads=[];let buf='';
+function htmlParas(doc,ids){
+  const out=[],heads=[],marks=[];let buf='';
   const flush=()=>{const t=buf.replace(/\s+/g,' ').trim();if(t)out.push(t);buf=''};
   const walk=n=>{for(const c of n.childNodes){
     if(c.nodeType===3){buf+=c.nodeValue;continue}if(c.nodeType!==1)continue;
     const tag=(c.localName||c.nodeName).toLowerCase();
+    const cid=ids&&c.getAttribute&&c.getAttribute('id');if(cid&&ids.has(cid)){flush();marks.push([out.length,ids.get(cid)]);ids.delete(cid)}
     if(['script','style','head','rt','rp','svg','math','title'].includes(tag))continue;
     if(tag==='sup'&&/^\s*\[?\d+\]?\s*$/.test(c.textContent))continue;
     if(BLOCK.has(tag)){flush();if(/^h[1-6]$/.test(tag)){const t=c.textContent.replace(/\s+/g,' ').trim();if(t)heads.push([out.length,t])}walk(c);flush()}else walk(c)}};
   walk(doc.body||doc.documentElement);flush();
-  return {paras:out,heads};
+  return {paras:out,heads,marks};
 }
 const ENC_OK=new Set(['http://www.idpf.org/2008/embedding','http://ns.adobe.com/pdf/enc#RC']);
 async function parseEpub(buf){
@@ -3944,22 +3947,32 @@ async function parseEpub(buf){
   const meta=t=>{const x=byTag(opf,t)[0];return x?x.textContent.trim():''};
   const man=new Map();byTag(opf,'item').forEach(it=>man.set(it.getAttribute('id'),{href:resolveP(opfP,decodeURIComponent(it.getAttribute('href')||'')),type:it.getAttribute('media-type')||'',props:it.getAttribute('properties')||''}));
   const spineEl=byTag(opf,'spine')[0],spine=byTag(opf,'itemref').map(r=>man.get(r.getAttribute('idref'))).filter(x=>x&&/html|xml/.test(x.type));
-  /* títulos do sumário */
-  const TOC=new Map();
+  /* títulos do sumário, com as âncoras (#) que dividem um arquivo em vários capítulos */
+  const TOC=[];const addT=(base,href,t)=>{t=(t||'').replace(/\s+/g,' ').trim();const [h0,f]=(href||'').split('#');const h=resolveP(base,decodeURIComponent(h0||''));if(h&&t&&!TOC.some(x=>x.h===h&&x.f===(f||'')))TOC.push({h,f:f||'',t})};
   const nav=[...man.values()].find(x=>/\bnav\b/.test(x.props));
   if(nav){const d=xmlDoc(await z.text(nav.href)||'','application/xhtml+xml');const tn=byTag(d,'nav').find(n=>/toc/.test(n.getAttribute('epub:type')||n.getAttributeNS&&n.getAttributeNS('http://www.idpf.org/2007/ops','type')||''))||byTag(d,'nav')[0];
-    if(tn)byTag(tn,'a').forEach(a=>{const h=resolveP(nav.href,decodeURIComponent((a.getAttribute('href')||'').split('#')[0]));const t=a.textContent.replace(/\s+/g,' ').trim();if(h&&t&&!TOC.has(h))TOC.set(h,t)})}
-  if(!TOC.size&&spineEl&&spineEl.getAttribute('toc')){const ncx=man.get(spineEl.getAttribute('toc'));if(ncx){const d=xmlDoc(await z.text(ncx.href)||'');byTag(d,'navpoint').forEach(np=>{const c=byTag(np,'content')[0],l=byTag(np,'text')[0];if(!c||!l)return;const h=resolveP(ncx.href,decodeURIComponent((c.getAttribute('src')||'').split('#')[0]));if(!TOC.has(h))TOC.set(h,l.textContent.replace(/\s+/g,' ').trim())})}}
+    if(tn)byTag(tn,'a').forEach(a=>addT(nav.href,a.getAttribute('href'),a.textContent))}
+  if(!TOC.length&&spineEl&&spineEl.getAttribute('toc')){const ncx=man.get(spineEl.getAttribute('toc'));if(ncx){const d=xmlDoc(await z.text(ncx.href)||'');byTag(d,'navpoint').forEach(np=>{const c=byTag(np,'content')[0],l=byTag(np,'text')[0];if(c&&l)addT(ncx.href,c.getAttribute('src'),l.textContent)})}}
   const chs=[];
+  const SKIP=/(cover|copyright|toc|contents|sum[aá]rio|colophon|titlepage|document outline|table of contents)/i;
   for(const it of spine){
+    if(nav&&it.href===nav.href)continue;
     const s=await z.text(it.href);if(!s)continue;
-    const {paras,heads}=htmlParas(xmlDoc(s,/xhtml|xml/.test(it.type)?'application/xhtml+xml':'text/html'));
-    let t=TOC.get(it.href)||'';const n=wc(paras.join(' '));
-    if(n<15)continue;
-    if(/(cover|copyright|toc|contents|sum[aá]rio|colophon|titlepage)/i.test(it.href+' '+t)&&n<400)continue;
-    if(heads.length&&heads[0][0]<=1){const h=heads[0][1];if(!t)t=h;if(paras[heads[0][0]]===h)paras.splice(heads[0][0],1)}
-    if(!t&&chs.length&&!heads.length){chs[chs.length-1].paras.push(...paras);continue}
-    chs.push({t:t||`Seção ${chs.length+1}`,paras});
+    const mine=TOC.filter(x=>x.h===it.href),ids=new Map(mine.filter(x=>x.f).map(x=>[x.f,x.t])),whole=mine.find(x=>!x.f);
+    const {paras,heads,marks}=htmlParas(xmlDoc(s,/xhtml|xml/.test(it.type)?'application/xhtml+xml':'text/html'),ids);
+    const n=wc(paras.join(' '));if(n<15)continue;
+    if(SKIP.test(it.href+' '+(whole?whole.t:'')+' '+(heads[0]?heads[0][1]:''))&&n<400)continue;
+    /* pedaços do arquivo: antes da primeira âncora e depois de cada uma */
+    const cuts=marks.filter(m=>m[0]<paras.length);
+    if(whole&&!(cuts[0]&&cuts[0][0]===0))cuts.unshift([0,whole.t]);
+    if(!cuts.length){
+      let t='';if(heads.length&&heads[0][0]<=1){t=heads[0][1];if(paras[heads[0][0]]===t)paras.splice(heads[0][0],1)}
+      if(!t&&chs.length&&(TOC.length||!heads.length)){chs[chs.length-1].paras.push(...paras);continue}
+      chs.push({t:t||`Seção ${chs.length+1}`,paras});continue}
+    if(cuts[0][0]>0){const pre=paras.slice(0,cuts[0][0]);if(chs.length)chs[chs.length-1].paras.push(...pre);else if(wc(pre.join(' '))>=60)chs.push({t:'Início',paras:pre})}
+    cuts.forEach((c,i)=>{let ps=paras.slice(c[0],i+1<cuts.length?cuts[i+1][0]:paras.length);
+      while(ps.length&&ps[0].replace(/\s+/g,' ').toLowerCase()===c[1].toLowerCase())ps=ps.slice(1);
+      chs.push({t:c[1],paras:ps})});
   }
   if(!chs.length)throw new UErr('Não encontrei texto neste EPUB.');
   return {title:meta('title'),author:meta('creator'),chapters:finishBook(chs)};
