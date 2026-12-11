@@ -1,0 +1,13 @@
+dict-en-pt.txt — dicionário inglês→português usado nos livros importados.
+
+Formato: palavra|IPA|tradução|forma-base (uma palavra por linha, em ordem de frequência).
+
+Traduções: derivadas de @langle/en-pt (https://github.com/stkhat/langle), que reúne
+o Wikcionário (pt.wiktionary.org) e o Wiktionary (en.wiktionary.org), extraídos pelo
+wiktextract/kaikki.org, mais sentidos escritos por IA. Licença: CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). Este arquivo foi alterado:
+entradas selecionadas, reduzidas a até três sentidos e reformatadas. Ele é
+distribuído sob a mesma licença CC BY-SA 4.0.
+
+Pronúncia (IPA): convertida do CMU Pronouncing Dictionary (licença BSD).
+Ordem de frequência: wordfreq (https://github.com/rspeer/wordfreq), dados CC BY-SA 4.0.

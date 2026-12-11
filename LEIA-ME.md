@@ -84,3 +84,12 @@ Toda mudança no app é feita em `www/index.html`. Depois de editar, envie para 
 ## Publicar na Google Play
 
 O APK de teste (debug) serve para instalar no seu celular. Para a Play Store é preciso gerar um pacote assinado (AAB) e ter uma conta de desenvolvedor Google; dá para adicionar isso ao fluxo do GitHub depois.
+
+## Meus livros (EPUB, TXT e PDF importados)
+
+Na Biblioteca, "Importar livro" lê um arquivo do aparelho e cria um livro com toque na palavra, revisão, áudio e exercícios. O livro fica guardado só no aparelho (IndexedDB, banco `ingles-livros-db`); o progresso continua no `localStorage` como nos outros livros.
+
+- `www/dict-en-pt.txt`: dicionário offline grande (~58 mil palavras, Wikcionário/Wiktionary, CC BY-SA 4.0), em ordem de frequência. Serve para traduzir palavras fora do `DICT` e para estimar o nível. Créditos em `www/dict-en-pt.LICENSE.txt`.
+- `www/vendor/pdfjs/`: pdf.js 4.10.38 (build legacy, Apache 2.0), carregado só quando um PDF é importado.
+- No app instalado e com internet, o botão Tradução traduz as frases do capítulo e palavras que nenhum dicionário conhece (tradução automática, guardada no aparelho).
+- Não são aceitos: PDF escaneado (imagem), livros com DRM e formatos do Kindle (AZW, KFX, MOBI). O app explica o motivo quando recusa um arquivo.
